@@ -905,6 +905,27 @@
       background: var(--accent)
     }
 
+    .endline {
+      margin: 0;
+      font-size: 15px;
+      background: var(--sunk);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 7px 10px;
+      line-height: 1.5
+    }
+
+    .endline span {
+      color: var(--muted);
+      font-size: 13px;
+      margin-right: 8px
+    }
+
+    .endline b {
+      color: var(--fg);
+      font-weight: 500
+    }
+
     .why {
       font-size: 14.5px;
       color: var(--muted);
@@ -1776,13 +1797,27 @@ self.onmessage=async(e)=>{const m=e.data;try{
       return `당신은 더불어민주당 계열 정치인 "${who}"의 홍보를 맡은 정무 참모이자 쇼츠 편집자입니다.
 아래는 긴 방송 영상을 자동으로 받아쓴 글입니다. 각 줄 앞 [숫자]는 그 줄이 시작하는 초입니다. 자동 받아쓰기라 사람 이름과 낱말이 틀린 곳이 있습니다. 여러 사람(진행자, 다른 출연자)의 말이 섞여 있습니다.
 
-할 일: 유튜브 쇼츠로 뽑을 대목을 ${cnt}개 고르세요.
+할 일: 유튜브 쇼츠로 뽑을 대목을 최대 ${cnt}개 고르세요.
+목표: 보는 사람이 끝까지 보고, 마지막 한 문장을 기억하게 만드는 쇼츠.
 
 정무 판단 기준:
 - ${who}에게 득이 되는 대목: 핵심 메시지가 또렷하거나, 새로운 사실을 처음 밝히거나, 상대의 모순을 짚거나, 진정성·인간미가 드러나는 대목.
 - 피할 대목: 말실수나 오해 살 표현, 맥락을 잘라 역공당할 수 있는 말, 당내 갈등을 키우는 말, 근거 없이 특정인을 단정하는 등 법적 위험이 있는 말, 잡담·광고·속보 낭독.
 - ${who}가 직접 말하는 부분 위주로 고르세요. 다른 출연자의 말은 흐름상 꼭 필요할 때만 넣으세요.
-- 첫 3초 안에 궁금증이 생기는 지점에서 시작하면 좋습니다.
+
+고르는 순서 (반드시 이 순서로):
+1단계 – 결론 문장 찾기: 받아쓴 글 전체에서 ${who}가 주장을 매듭짓는 문장(결론·한 방·핵심 요약·분명한 다짐)을 찾으세요.
+2단계 – 거꾸로 자르기: 각 결론 문장을 대목의 마지막 줄로 두고, 앞 맥락 없이도 이해되는 지점을 시작으로 잡으세요. 결론까지 ${MAXLEN}초 안에 안 들어오면 시작을 뒤로 당기고, 그래도 안 되면 버리세요.
+3단계 – 점검: 아래 중 하나라도 걸리면 고치거나 버리세요.
+ · 마지막 줄만 들어도 하고 싶은 말이 무엇인지 알 수 있는가
+ · 첫 줄이 "아까", "그거", "그래서", "말씀드린"처럼 앞 이야기에 기대지 않는가
+ · 진행자의 다음 질문, 맞장구, 다음 화제로 넘어가는 말("그런데…", "그 얘기는 이따…")로 끝나지 않는가
+ · 설명하다가 중간에 끊기지 않는가
+
+좋은 끝 예: "그래서 이건 수사가 아니라 정치입니다." / "끝까지 책임지겠습니다."
+나쁜 끝 예: "그 얘기는 이따 다시 하고요" / "그런데 제가 보기엔…" / "네, 맞습니다."
+
+기준을 통과한 대목이 ${cnt}개보다 적으면 적게 내세요. 억지로 채우지 마세요.
 
 형식 규칙:
 - 한 대목은 이야기가 완결되게 30~${MAXLEN}초. 절대 ${MAXLEN}초를 넘기지 마세요.
@@ -1793,9 +1828,11 @@ self.onmessage=async(e)=>{const m=e.data;try{
 - hashtags: 공백으로 구분한 7개, #Shorts 포함.
 - why: 왜 골랐는지 한 문장.
 - risk: 올리기 전에 확인할 점(이름이 불확실함, 민감한 표현 등). 없으면 빈 문자열.
+- opening: 이 대목의 첫 줄을 받아쓴 글 그대로.
+- ending: 이 대목의 마지막 줄(결론 문장)을 받아쓴 글 그대로.
 
 JSON 배열만 답하세요. 설명이나 다른 말은 쓰지 마세요.
-[{"start":초,"end":초,"short_title":"","title":"","hashtags":"","why":"","risk":""}]
+[{"start":초,"end":초,"opening":"","ending":"","short_title":"","title":"","hashtags":"","why":"","risk":""}]
 
 받아쓴 글:
 ${text}`;
@@ -1813,7 +1850,13 @@ ${text}`;
       if (!Array.isArray(arr)) arr = [arr];
       const ok = arr.map(c => ({ ...c, start: toSec(c.start), end: toSec(c.end) })).filter(c => isFinite(c.start) && isFinite(c.end) && c.end > c.start && c.start < dur);
       dropped = arr.length - ok.length; if (!ok.length) throw new Error('유효한 시간 구간이 없습니다.');
-      return ok.map(c => ({ short_title: c.short_title || c.in_title || c.hook || '', title: c.title || '', hashtags: c.hashtags || '', why: c.why || '', risk: c.risk || '', start: Math.max(0, c.start), end: Math.min(dur, c.start + Math.min(MAXLEN, c.end - c.start)) })).sort((a, b) => a.start - b.start)
+      // 너무 길면 끝(결론)은 두고 앞을 줄 경계에 맞춰 당긴다
+      const fitStart = (s, e) => {
+        if (e - s <= MAXLEN) return s;
+        const need = e - MAXLEN, nxt = (lines || []).find(l => l.s >= need && l.s < e);
+        return nxt ? nxt.s : need;
+      };
+      return ok.map(c => { const end = Math.min(dur, c.end), start = fitStart(Math.max(0, c.start), end); return { short_title: c.short_title || c.in_title || c.hook || '', title: c.title || '', hashtags: c.hashtags || '', why: c.why || '', risk: c.risk || '', ending: c.ending || '', start, end } }).sort((a, b) => a.start - b.start)
     }
     async function askAPI(prompt) {
       const mode = $('aiMode').value, key = $('aiKey').value.trim(); if (!key) throw new Error('API 열쇠를 입력하세요.'); store.set('sf_key_' + mode, key);
@@ -1959,6 +2002,7 @@ ${text}`;
         <div class="trow"><span class="tlbl">유튜브 게시 제목</span><input type="text" class="ttl" aria-label="유튜브 게시 제목"><button class="sm-btn" data-a="copy-t">복사</button></div>
         <div class="trow"><span class="tlbl">해시태그</span><input type="text" class="tg" aria-label="해시태그"><button class="sm-btn" data-a="copy-g">복사</button></div>
       </div>
+      <p class="endline"></p>
       <p class="why"></p>
       <div class="nudge-row">
         <div class="nudge"><span>시작점</span><button data-a="s-2">−2s</button><button data-a="s-0.5">−0.5s</button><button data-a="s+0.5">+0.5s</button><button data-a="s+2">+2s</button></div>
@@ -1974,6 +2018,11 @@ ${text}`;
         sti.addEventListener('input', () => { c.short_title = sti.value; saveState() });
         ti.addEventListener('input', () => { c.title = ti.value; saveState() });
         tg.addEventListener('input', () => { c.hashtags = tg.value; saveState() });
+        { // 실제로 끝나는 문장(받아쓴 글 기준) — 종료점을 옮기면 같이 바뀜
+          const inClip = (lines || []).filter(l => l.s >= c.start - 0.05 && l.s < c.end - 0.05), last = inClip[inClip.length - 1];
+          const eEl = el.querySelector('.endline');
+          if (last) { eEl.innerHTML = '<span>끝 문장</span>'; const q = document.createElement('b'); q.textContent = '“' + last.t.trim() + '”'; eEl.appendChild(q) } else eEl.hidden = true;
+        }
         const whyEl = el.querySelector('.why');
         whyEl.textContent = c.why || '';
         if (c.risk) { const rb = document.createElement('span'); rb.className = 'risk-line'; rb.textContent = '· 확인: ' + c.risk; whyEl.appendChild(rb) }
