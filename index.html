@@ -1,669 +1,1693 @@
 <!doctype html>
 <html lang="ko" data-theme="dark">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<title>쇼츠 공장</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
-<style>
-/* True-black flat 스튜디오: 무채색 명도 단계, 1040px 집중형 폭, 장식·그라데이션·네온 제거 */
-:root{
-  --bg:#0a0a0b;
-  --panel:#131316;
-  --sunk:#1b1b1f;
-  --hover:#232329;
-  --line:#242429;
-  --line-hi:#383840;
-  --fg:#f2f2f3;
-  --muted:#a6a6ad;
-  --faint:#787880;
-  --accent:#e5c130;
-  --ok:#3fc07a;
-  --bad:#e5566f;
-  --body:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  color-scheme:dark;
-}
-@font-face{font-family:"GmarketSansLight";src:url("GmarketSansTTFLight.ttf") format("truetype");font-weight:normal;font-display:block}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font:14px/1.55 var(--body);min-height:100vh;-webkit-font-smoothing:antialiased}
-::selection{background:var(--fg);color:var(--bg)}
-::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--line-hi);border-radius:3px}
-[hidden]{display:none!important}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>쇼츠 공장</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+  <style>
+    /* True-black flat 스튜디오: 무채색 명도 단계, 1040px 집중형 폭, 장식·그라데이션·네온 제거 */
+    :root {
+      --bg: #0a0a0b;
+      --panel: #131316;
+      --sunk: #1b1b1f;
+      --hover: #232329;
+      --line: #242429;
+      --line-hi: #383840;
+      --fg: #f2f2f3;
+      --muted: #a6a6ad;
+      --faint: #787880;
+      --accent: #e5c130;
+      --ok: #3fc07a;
+      --bad: #e5566f;
+      --body: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color-scheme: dark;
+    }
 
-/* 시원한 1280px 와이드 스튜디오 캔버스 */
-.wrap{max-width:1280px;margin:0 auto;padding:24px 28px 64px}
+    @font-face {
+      font-family: "GmarketSansLight";
+      src: url("GmarketSansTTFLight.ttf") format("truetype");
+      font-weight: normal;
+      font-display: block
+    }
 
-/* 상단 바 */
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
-.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-h1{font:600 21px/1.2 var(--body);margin:0;color:var(--fg);letter-spacing:-.02em}
-.sub{color:var(--faint);font-size:13px;margin:0}
-.manual{color:var(--fg);background:var(--sunk);border:1px solid var(--line-hi);border-radius:6px;padding:6px 12px;font-weight:500;text-decoration:none;font-size:13px}
-.manual:hover{background:var(--hover);border-color:var(--muted)}
+    * {
+      box-sizing: border-box
+    }
 
-/* 상단 작업대: 왼쪽(영상+틀 선택) + 오른쪽(미리보기+화면·출처 조절 360px) */
-.studio{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:stretch;margin-bottom:18px}
-@media (max-width:900px){.studio{grid-template-columns:minmax(0,1fr)}}
-.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+    html,
+    body {
+      margin: 0
+    }
 
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.sec-title{margin:0;font-size:15px;font-weight:600;color:var(--fg);letter-spacing:-.01em}
-.sec-sub{font-size:12px;color:var(--faint);margin:0}
-.label{font-size:12px;font-weight:500;color:var(--muted)}
-.divider{height:1px;background:var(--line);margin:2px 0}
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.55 var(--body);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased
+    }
 
-/* 1. 원본 영상 */
-.drop{border:1px dashed var(--line-hi);border-radius:8px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);background:var(--sunk);display:flex;align-items:center;justify-content:center;gap:10px;font-size:13.5px}
-.drop:hover,.drop.on{border-color:var(--fg);color:var(--fg)}
-.drop b{color:var(--fg);font-weight:500}
-.drop.loaded{border-style:solid;border-color:var(--line);justify-content:space-between;text-align:left;padding:10px 14px}
-.drop-change{font-size:12px;color:var(--muted);border:1px solid var(--line-hi);border-radius:5px;padding:4px 9px;background:var(--panel)}
-video{width:100%;max-height:220px;border-radius:6px;background:#000;display:block}
+    ::selection {
+      background: var(--fg);
+      color: var(--bg)
+    }
 
-/* 입력 폼 공통 */
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.f{display:flex;flex-direction:column;gap:5px;flex:1 1 130px;min-width:0}
-.f.s{flex:0 1 104px}
-input[type=text],input[type=number],input[type=password],select,textarea{background:var(--sunk);border:1px solid var(--line-hi);color:var(--fg);border-radius:6px;padding:7px 10px;font:13.5px/1.4 var(--body);width:100%;height:34px}
-textarea{height:auto;resize:vertical;min-height:68px;padding:8px 10px;line-height:1.5}
-input[type=text]:focus,input[type=number]:focus,input[type=password]:focus,select:focus,textarea:focus{outline:none;border-color:var(--fg)}
-input[type=file]{color:var(--muted);font:inherit;font-size:12.5px}
-input[type=range]{width:100%;accent-color:var(--fg);cursor:pointer;height:20px}
-button{font:500 13px/1 var(--body);cursor:pointer;border-radius:6px;border:1px solid var(--line-hi);background:var(--sunk);color:var(--fg);padding:0 13px;height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button:hover:not(:disabled){border-color:var(--muted);background:var(--hover)}
-button:disabled{opacity:.38;cursor:not-allowed}
-:focus-visible{outline:1.5px solid var(--fg);outline-offset:2px}
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px
+    }
 
-/* 주 버튼: 흰색 반전 (AI 티 나는 형광 버튼 대신 단정한 스튜디오 스타일) */
-.go{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600;font-size:14px;height:38px;padding:0 18px}
-.go:hover:not(:disabled){background:#dcdce0;border-color:#dcdce0}
-.blue{background:var(--fg);border-color:var(--fg);color:var(--bg);font-weight:600}
-.blue:hover:not(:disabled){background:#dcdce0;border-color:#dcdce0}
-.sm-btn{height:26px;padding:0 9px;font-size:12px}
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
 
-/* 언더라인 탭 (app-screens §4.4 표준) */
-.utabs{display:flex;gap:18px;border-bottom:1px solid var(--line);padding:0 2px}
-.utab{border:0;background:transparent;color:var(--faint);padding:0 0 9px;height:auto;border-radius:0;font-size:13px;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
-.utab:hover:not(:disabled){background:transparent;color:var(--muted);border-color:transparent}
-.utab.on{color:var(--fg);border-bottom-color:var(--fg);font-weight:600}
+    ::-webkit-scrollbar-thumb {
+      background: var(--line-hi);
+      border-radius: 3px
+    }
 
-/* 틀 썸네일 갤러리 (13개가 7열 2줄로 시원하게 한눈에 들어오는 격자) */
-.fgallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;padding:2px 0}
-.fcard{background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;height:auto}
-.fcard:hover:not(:disabled){border-color:var(--line-hi);background:var(--hover)}
-.fcard.on{border-color:var(--fg);background:var(--hover)}
-.fcard .fthumb{width:100%;aspect-ratio:10/13.5;border-radius:4px;background:#050506 center/cover no-repeat;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
-.fcard .fmeta{display:flex;justify-content:space-between;align-items:center;gap:4px}
-.fcard .fname{font-size:11.5px;line-height:1.25;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fcard .fratio{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;flex-shrink:0}
-.fcard.on .fname{color:var(--fg);font-weight:600}
-.fcard.on .fratio{color:var(--muted)}
+    [hidden] {
+      display: none !important
+    }
 
-/* 세그먼트 스위치 */
-.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line-hi);border-radius:6px;padding:2px;gap:2px}
-.seg button{border:0;background:transparent;color:var(--muted);height:26px;padding:0 10px;font-size:12px;border-radius:4px}
-.seg button:hover:not(:disabled){background:transparent;color:var(--fg)}
-.seg button.on{background:var(--fg);color:var(--bg);font-weight:600}
+    /* 시원한 1280px 와이드 스튜디오 캔버스 */
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 28px 64px
+    }
 
-/* 오른쪽 미리보기 + 화면·출처 패널 */
-.pv-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.pv-card .f{flex:0 0 auto}
-.pv-card canvas{width:264px;max-width:100%;aspect-ratio:9/16;border-radius:6px;background:#000;border:1px solid var(--line);display:block;margin:0 auto}
-.src-line{font-size:12px;color:var(--muted);background:var(--sunk);border-radius:5px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.src-line b{color:var(--fg);font-weight:500}
+    /* 상단 바 */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px
+    }
 
-details{border-top:1px solid var(--line);padding-top:10px}
-details summary{cursor:pointer;color:var(--muted);font-size:12.5px;user-select:none}
-details summary:hover{color:var(--fg)}
-details[open] summary{margin-bottom:12px;color:var(--fg)}
-.ed{display:flex;flex-direction:column;gap:10px}
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap
+    }
 
-/* 3. 대목 뽑기 (가로 1줄 진행 바) */
-.steps-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0;padding:0;list-style:none}
-@media (max-width:640px){.steps-row{grid-template-columns:1fr}}
-.steps-row li{background:var(--sunk);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--faint)}
-.steps-row .s-left{display:flex;align-items:center;gap:8px;min-width:0}
-.steps-row .dot{width:7px;height:7px;border-radius:50%;background:var(--line-hi);flex-shrink:0}
-.steps-row li.run{color:var(--fg);font-weight:500} .steps-row li.run .dot{background:var(--accent)}
-.steps-row li.done{color:var(--fg)} .steps-row li.done .dot{background:var(--ok)}
-.steps-row li.fail{color:var(--bad)} .steps-row li.fail .dot{background:var(--bad)}
-.steps-row small{font-variant-numeric:tabular-nums;color:var(--muted);font-size:11.5px;white-space:nowrap}
+    h1 {
+      font: 600 23px/1.2 var(--body);
+      margin: 0;
+      color: var(--fg);
+      letter-spacing: -.02em
+    }
 
-.bar{height:3px;background:var(--sunk);border-radius:2px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--fg);transition:width .25s}
-.msg{font-size:12.5px;color:var(--muted);margin:0} .msg.err{color:var(--bad)}
+    .sub {
+      color: var(--faint);
+      font-size: 15px;
+      margin: 0
+    }
 
-/* AI 붙여넣기 패널 */
-.paste{border:1px solid var(--line-hi);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--sunk)}
-.paste-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.ai-links{display:flex;gap:6px;flex-wrap:wrap}
-.ai-link{font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line-hi);padding:5px 10px;border-radius:5px;text-decoration:none}
-.ai-link:hover{color:var(--fg);border-color:var(--muted)}
+    .manual {
+      color: var(--fg);
+      background: var(--sunk);
+      border: 1px solid var(--line-hi);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: 500;
+      text-decoration: none;
+      font-size: 15px
+    }
 
-/* 4. 뽑힌 쇼츠 */
-.clips{display:flex;flex-direction:column;gap:10px}
-.clip{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px}
-@media (max-width:540px){.clip{grid-template-columns:minmax(0,1fr)}}
-.thumb-wrap{position:relative;width:112px;aspect-ratio:9/16;border-radius:5px;overflow:hidden;background:#000;border:1px solid var(--line);cursor:pointer;align-self:start}
-.thumb-wrap canvas{width:100%;height:100%;display:block}
-.thumb-play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);opacity:0;transition:opacity .15s;pointer-events:none}
-.thumb-wrap:hover .thumb-play,.thumb-wrap.playing .thumb-play{opacity:1}
-.thumb-play span{background:rgba(15,15,18,.9);border:1px solid var(--line-hi);color:var(--fg);padding:4px 8px;border-radius:4px;font-size:11px;font-weight:500}
+    .manual:hover {
+      background: var(--hover);
+      border-color: var(--muted)
+    }
 
-.clip-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.title-grid{display:flex;flex-direction:column;gap:6px}
-.trow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;align-items:center}
-@media (max-width:540px){.trow{grid-template-columns:minmax(0,1fr)}}
-.trow .tlbl{font-size:12px;color:var(--muted);font-weight:500}
-.clip .sttl{font-size:13.5px;font-weight:600;width:100%;background:var(--panel);color:var(--accent)}
-.clip .ttl{font-size:13.5px;font-weight:600;width:100%;background:var(--panel)}
-.clip .tg{font-size:12px;width:100%;color:var(--muted);background:var(--panel);height:32px}
+    /* 상단 작업대: 왼쪽(영상+틀 선택) + 오른쪽(미리보기+화면·출처 조절 360px) */
+    .studio {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px
+    }
 
-.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;align-items:center}
-.meta b{color:var(--fg);font-weight:500}
-.meta .over{color:var(--bad)}
+    @media (max-width:900px) {
+      .studio {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
 
-.tbar{height:4px;background:var(--panel);border-radius:2px;position:relative;overflow:hidden}
-.tbar-pad{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.16)}
-.tbar-core{position:absolute;top:0;bottom:0;background:var(--accent)}
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0
+    }
 
-.why{font-size:12.5px;color:var(--muted);margin:0}
-.risk-line{color:var(--bad);font-size:12px;margin-left:6px}
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0
+    }
 
-.nudge-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--line)}
-.nudge{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
-.nudge span{color:var(--faint);margin-right:2px}
-.nudge button{height:26px;padding:0 7px;font-size:11.5px;background:var(--panel);font-variant-numeric:tabular-nums}
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap
+    }
 
-.scenes{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);padding-top:6px;border-top:1px solid var(--line)}
-.scenes:empty{display:none}
-.scene{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
-.scene label{display:flex;gap:4px;align-items:center;white-space:nowrap;cursor:pointer}
+    .sec-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--fg);
+      letter-spacing: -.01em
+    }
 
-.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.acts button{height:30px;padding:0 11px;font-size:12.5px}
+    .sec-sub {
+      font-size: 14px;
+      color: var(--faint);
+      margin: 0
+    }
 
-#stop{border-color:var(--bad);color:var(--bad)}
-#scriptText{white-space:pre-wrap;max-height:220px;overflow:auto;font-size:12px;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:10px;margin:0}
-#fSave.dirty{background:var(--bad);border-color:var(--bad);color:#fff}
+    .label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted)
+    }
 
-.empty{color:var(--faint);font-size:13px;text-align:center;padding:28px 16px;border:1px dashed var(--line-hi);border-radius:8px}
-.note{font-size:12px;color:var(--faint);margin:0}
-.faces{display:flex;gap:8px;flex-wrap:wrap}
-.faces canvas{width:64px;height:64px;border-radius:6px;cursor:pointer;border:1.5px solid var(--line-hi)}
-.faces canvas:hover{border-color:var(--fg)}
-.hid{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 2px 0
+    }
 
-/* 잠금 화면 */
-#gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:50;padding:16px}
-#gate form{display:flex;flex-direction:column;gap:12px;width:min(300px,100%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px 20px}
-</style>
+    /* 1. 원본 영상 */
+    .drop {
+      border: 1px dashed var(--line-hi);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--muted);
+      background: var(--sunk);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 15.5px
+    }
+
+    .drop:hover,
+    .drop.on {
+      border-color: var(--fg);
+      color: var(--fg)
+    }
+
+    .drop b {
+      color: var(--fg);
+      font-weight: 500
+    }
+
+    .drop.loaded {
+      border-style: solid;
+      border-color: var(--line);
+      justify-content: space-between;
+      text-align: left;
+      padding: 10px 14px
+    }
+
+    .drop-change {
+      font-size: 14px;
+      color: var(--muted);
+      border: 1px solid var(--line-hi);
+      border-radius: 5px;
+      padding: 4px 9px;
+      background: var(--panel)
+    }
+
+    video {
+      width: 100%;
+      max-height: 220px;
+      border-radius: 6px;
+      background: #000;
+      display: block
+    }
+
+    /* 입력 폼 공통 */
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end
+    }
+
+    .f {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1 1 130px;
+      min-width: 0
+    }
+
+    .f.s {
+      flex: 0 1 104px
+    }
+
+    input[type=text],
+    input[type=number],
+    input[type=password],
+    select,
+    textarea {
+      background: var(--sunk);
+      border: 1px solid var(--line-hi);
+      color: var(--fg);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font: 15.5px/1.4 var(--body);
+      width: 100%;
+      height: 38px
+    }
+
+    textarea {
+      height: auto;
+      resize: vertical;
+      min-height: 68px;
+      padding: 8px 10px;
+      line-height: 1.5
+    }
+
+    input[type=text]:focus,
+    input[type=number]:focus,
+    input[type=password]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--fg)
+    }
+
+    input[type=file] {
+      color: var(--muted);
+      font: inherit;
+      font-size: 14.5px
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--fg);
+      cursor: pointer;
+      height: 20px
+    }
+
+    button {
+      font: 500 15px/1 var(--body);
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid var(--line-hi);
+      background: var(--sunk);
+      color: var(--fg);
+      padding: 0 13px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--muted);
+      background: var(--hover)
+    }
+
+    button:disabled {
+      opacity: .38;
+      cursor: not-allowed
+    }
+
+    :focus-visible {
+      outline: 1.5px solid var(--fg);
+      outline-offset: 2px
+    }
+
+    /* 주 버튼: 흰색 반전 (AI 티 나는 형광 버튼 대신 단정한 스튜디오 스타일) */
+    .go {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+      font-weight: 600;
+      font-size: 16px;
+      height: 38px;
+      padding: 0 18px
+    }
+
+    .go:hover:not(:disabled) {
+      background: #dcdce0;
+      border-color: #dcdce0
+    }
+
+    .blue {
+      background: var(--fg);
+      border-color: var(--fg);
+      color: var(--bg);
+      font-weight: 600
+    }
+
+    .blue:hover:not(:disabled) {
+      background: #dcdce0;
+      border-color: #dcdce0
+    }
+
+    .sm-btn {
+      height: 30px;
+      padding: 0 9px;
+      font-size: 14px
+    }
+
+    /* 언더라인 탭 (app-screens §4.4 표준) */
+    .utabs {
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 2px
+    }
+
+    .utab {
+      border: 0;
+      background: transparent;
+      color: var(--faint);
+      padding: 0 0 9px;
+      height: auto;
+      border-radius: 0;
+      font-size: 15px;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px
+    }
+
+    .utab:hover:not(:disabled) {
+      background: transparent;
+      color: var(--muted);
+      border-color: transparent
+    }
+
+    .utab.on {
+      color: var(--fg);
+      border-bottom-color: var(--fg);
+      font-weight: 600
+    }
+
+    /* 틀 썸네일 갤러리 (13개가 7열 2줄로 시원하게 한눈에 들어오는 격자) */
+    .fgallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+      gap: 10px;
+      padding: 2px 0
+    }
+
+    .fcard {
+      background: var(--sunk);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: stretch;
+      text-align: left;
+      height: auto
+    }
+
+    .fcard:hover:not(:disabled) {
+      border-color: var(--line-hi);
+      background: var(--hover)
+    }
+
+    .fcard.on {
+      border-color: var(--fg);
+      background: var(--hover)
+    }
+
+    .fcard .fthumb {
+      width: 100%;
+      aspect-ratio: 10/13.5;
+      border-radius: 4px;
+      background: #050506 center/cover no-repeat;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .fcard .fmeta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px
+    }
+
+    .fcard .fname {
+      font-size: 13.5px;
+      line-height: 1.25;
+      color: var(--muted);
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .fcard .fratio {
+      font-size: 12.5px;
+      color: var(--faint);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0
+    }
+
+    .fcard.on .fname {
+      color: var(--fg);
+      font-weight: 600
+    }
+
+    .fcard.on .fratio {
+      color: var(--muted)
+    }
+
+    /* 세그먼트 스위치 */
+    .seg {
+      display: inline-flex;
+      background: var(--sunk);
+      border: 1px solid var(--line-hi);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      height: 30px;
+      padding: 0 12px;
+      font-size: 14px;
+      border-radius: 4px
+    }
+
+    .seg button:hover:not(:disabled) {
+      background: transparent;
+      color: var(--fg)
+    }
+
+    .seg button.on {
+      background: var(--fg);
+      color: var(--bg);
+      font-weight: 600
+    }
+
+    /* 오른쪽 미리보기 + 화면·출처 패널 */
+    .pv-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .pv-card .f {
+      flex: 0 0 auto
+    }
+
+    .pv-card canvas {
+      width: 300px;
+      max-width: 100%;
+      aspect-ratio: 9/16;
+      border-radius: 6px;
+      background: #000;
+      border: 1px solid var(--line);
+      display: block;
+      margin: 0 auto
+    }
+
+    .pv-card canvas { cursor: grab; touch-action: none }
+    .pv-card canvas.drag { cursor: grabbing }
+    .pv-hint { margin: -4px 0 0; text-align: center; font-size: 14px; color: var(--muted) }
+    .pv-hint b { color: var(--fg); font-weight: 500 }
+    .adj { display: flex; gap: 14px; align-items: center }
+    .adj-zoom { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px }
+    .adj-zoom b { color: var(--fg) }
+    .zrow { display: flex; align-items: center; gap: 6px }
+    .zrow input { flex: 1; min-width: 0 }
+    .adj-btn { width: 40px; height: 40px; padding: 0; font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center }
+    .adj-pad { display: grid; grid-template-columns: repeat(3, 40px); grid-auto-rows: 40px; gap: 3px; flex: 0 0 auto }
+    .adj-pad .mid { font-size: 12px; letter-spacing: -.6px }
+    .adj-reset { width: 100%; height: 38px }
+
+    .src-line {
+      font-size: 14px;
+      color: var(--muted);
+      background: var(--sunk);
+      border-radius: 5px;
+      padding: 6px 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums
+    }
+
+    .src-line b {
+      color: var(--fg);
+      font-weight: 500
+    }
+
+    details {
+      border-top: 1px solid var(--line);
+      padding-top: 10px
+    }
+
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 14.5px;
+      user-select: none
+    }
+
+    details summary:hover {
+      color: var(--fg)
+    }
+
+    details[open] summary {
+      margin-bottom: 12px;
+      color: var(--fg)
+    }
+
+    .ed {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    /* 3. 대목 뽑기 (가로 1줄 진행 바) */
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      list-style: none
+    }
+
+    @media (max-width:640px) {
+      .steps-row {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .steps-row li {
+      background: var(--sunk);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14.5px;
+      color: var(--faint)
+    }
+
+    .steps-row .s-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0
+    }
+
+    .steps-row .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--line-hi);
+      flex-shrink: 0
+    }
+
+    .steps-row li.run {
+      color: var(--fg);
+      font-weight: 500
+    }
+
+    .steps-row li.run .dot {
+      background: var(--accent)
+    }
+
+    .steps-row li.done {
+      color: var(--fg)
+    }
+
+    .steps-row li.done .dot {
+      background: var(--ok)
+    }
+
+    .steps-row li.fail {
+      color: var(--bad)
+    }
+
+    .steps-row li.fail .dot {
+      background: var(--bad)
+    }
+
+    .steps-row small {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      font-size: 13.5px;
+      white-space: nowrap
+    }
+
+    .bar {
+      height: 3px;
+      background: var(--sunk);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--fg);
+      transition: width .25s
+    }
+
+    .msg {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 0
+    }
+
+    .msg.err {
+      color: var(--bad)
+    }
+
+    /* AI 붙여넣기 패널 */
+    .paste {
+      border: 1px solid var(--line-hi);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--sunk)
+    }
+
+    .paste-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .ai-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .ai-link {
+      font-size: 14px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--line-hi);
+      padding: 5px 10px;
+      border-radius: 5px;
+      text-decoration: none
+    }
+
+    .ai-link:hover {
+      color: var(--fg);
+      border-color: var(--muted)
+    }
+
+    /* 4. 뽑힌 쇼츠 */
+    .clips {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .clip {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 14px;
+      background: var(--sunk);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px
+    }
+
+    @media (max-width:540px) {
+      .clip {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    .thumb-wrap {
+      position: relative;
+      width: 112px;
+      aspect-ratio: 9/16;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      align-self: start
+    }
+
+    .thumb-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    .thumb-play {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, .35);
+      opacity: 0;
+      transition: opacity .15s;
+      pointer-events: none
+    }
+
+    .thumb-wrap:hover .thumb-play,
+    .thumb-wrap.playing .thumb-play {
+      opacity: 1
+    }
+
+    .thumb-play span {
+      background: rgba(15, 15, 18, .9);
+      border: 1px solid var(--line-hi);
+      color: var(--fg);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500
+    }
+
+    .clip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .title-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .trow {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center
+    }
+
+    @media (max-width:540px) {
+      .trow {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    .trow .tlbl {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500
+    }
+
+    .clip .sttl {
+      font-size: 15.5px;
+      font-weight: 600;
+      width: 100%;
+      background: var(--panel);
+      color: var(--accent)
+    }
+
+    .clip .ttl {
+      font-size: 15.5px;
+      font-weight: 600;
+      width: 100%;
+      background: var(--panel)
+    }
+
+    .clip .tg {
+      font-size: 14px;
+      width: 100%;
+      color: var(--muted);
+      background: var(--panel);
+      height: 32px
+    }
+
+    .meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      align-items: center
+    }
+
+    .meta b {
+      color: var(--fg);
+      font-weight: 500
+    }
+
+    .meta .over {
+      color: var(--bad)
+    }
+
+    .tbar {
+      height: 4px;
+      background: var(--panel);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .tbar-pad {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, .16)
+    }
+
+    .tbar-core {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--accent)
+    }
+
+    .why {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 0
+    }
+
+    .risk-line {
+      color: var(--bad);
+      font-size: 14px;
+      margin-left: 6px
+    }
+
+    .nudge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--line)
+    }
+
+    .nudge {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      font-size: 14px;
+      color: var(--muted);
+      flex-wrap: wrap
+    }
+
+    .nudge span {
+      color: var(--faint);
+      margin-right: 2px
+    }
+
+    .nudge button {
+      height: 30px;
+      padding: 0 7px;
+      font-size: 13.5px;
+      background: var(--panel);
+      font-variant-numeric: tabular-nums
+    }
+
+    .scenes {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 14px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--line)
+    }
+
+    .scenes:empty {
+      display: none
+    }
+
+    .scene {
+      display: grid;
+      grid-template-columns: 80px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      font-variant-numeric: tabular-nums
+    }
+
+    .scene label {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      white-space: nowrap;
+      cursor: pointer
+    }
+
+    .acts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .acts button {
+      height: 30px;
+      padding: 0 11px;
+      font-size: 14.5px
+    }
+
+    #stop {
+      border-color: var(--bad);
+      color: var(--bad)
+    }
+
+    #scriptText {
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow: auto;
+      font-size: 14px;
+      background: var(--sunk);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      margin: 0
+    }
+
+    #fSave.dirty {
+      background: var(--bad);
+      border-color: var(--bad);
+      color: #fff
+    }
+
+    .empty {
+      color: var(--faint);
+      font-size: 15px;
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px dashed var(--line-hi);
+      border-radius: 8px
+    }
+
+    .note {
+      font-size: 14px;
+      color: var(--faint);
+      margin: 0
+    }
+
+    .faces {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .faces canvas {
+      width: 64px;
+      height: 64px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1.5px solid var(--line-hi)
+    }
+
+    .faces canvas:hover {
+      border-color: var(--fg)
+    }
+
+    .hid {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 2px;
+      height: 2px;
+      opacity: .01;
+      pointer-events: none
+    }
+
+    /* 잠금 화면 */
+    #gate {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      z-index: 50;
+      padding: 16px
+    }
+
+    #gate form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: min(300px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px 20px
+    }
+  </style>
 </head>
+
 <body>
-<div id="gate"><form id="gf"><h1>쇼츠 공장</h1><p class="sub">비밀번호를 입력하세요.</p><input type="password" id="pw" inputmode="numeric" autocomplete="off" aria-label="비밀번호"><button class="go" type="submit" style="width:100%">들어가기</button><p class="msg err" id="gm"></p></form></div>
-
-<div class="wrap" id="app" hidden>
-  <header class="top">
-    <div class="brand">
+  <div id="gate">
+    <form id="gf">
       <h1>쇼츠 공장</h1>
-      <p class="sub">방송 녹화본에서 발언 구간을 추려 세로 틀과 출처를 입힙니다</p>
-    </div>
-    <a class="manual" href="설명서.pdf" target="_blank" rel="noopener">설명서</a>
-  </header>
-
-  <!-- 숨김 상태 요소(기존 스크립트 호환용) -->
-  <div hidden>
-    <div id="ws1"><span class="wnum">1</span><span id="ws1Sub"></span></div>
-    <div id="ws2"><span class="wnum">2</span><span id="ws2Sub"></span></div>
-    <div id="ws3"><span class="wnum">3</span><span id="ws3Sub"></span></div>
-    <div id="ws4"><span class="wnum">4</span><span id="ws4Sub"></span></div>
+      <p class="sub">비밀번호를 입력하세요.</p><input type="password" id="pw" inputmode="numeric" autocomplete="off"
+        aria-label="비밀번호"><button class="go" type="submit" style="width:100%">들어가기</button>
+      <p class="msg err" id="gm"></p>
+    </form>
   </div>
 
-  <!-- 상단 2단 작업대: 왼쪽(영상+틀·출처) / 오른쪽(미리보기 모니터) -->
-  <div class="studio">
-    <div class="col">
-      <!-- 1. 원본 영상 -->
-      <section class="card">
-        <div class="card-head">
-          <h2 class="sec-title">원본 영상</h2>
-          <span class="sec-sub">파일은 서버로 전송되지 않고 브라우저에서 바로 처리됩니다</span>
-        </div>
-        <label class="drop" id="drop" for="file">
-          <b>영상 파일 선택 (mp4)</b>
-          <span>또는 여기로 파일을 끌어다 놓으세요</span>
-        </label>
-        <input type="file" id="file" accept="video/*" hidden>
-        <video id="v" controls playsinline hidden></video>
-      </section>
+  <div class="wrap" id="app" hidden>
+    <header class="top">
+      <div class="brand">
+        <h1>쇼츠 공장</h1>
+        <p class="sub">방송 녹화본에서 발언 구간을 추려 세로 틀과 출처를 입힙니다</p>
+      </div>
+      <a class="manual" href="설명서.pdf" target="_blank" rel="noopener">설명서</a>
+    </header>
 
-      <!-- 2. 틀 고르기 -->
-      <section class="card" style="flex:1">
-        <div class="card-head">
-          <h2 class="sec-title">틀 선택</h2>
-          <span class="sec-sub">클릭하면 오른쪽 미리보기에 바로 적용됩니다</span>
-        </div>
-
-        <div class="utabs" id="fTabs" role="tablist">
-          <button type="button" class="utab on" data-g="all">전체 (13)</button>
-          <button type="button" class="utab" data-g="김용">유용한 김용</button>
-          <button type="button" class="utab" data-g="김민석">총명 김민석</button>
-          <button type="button" class="utab" data-g="mine">내 틀</button>
-        </div>
-
-        <div class="fgallery" id="fGallery" aria-label="틀 목록"></div>
-
-        <div class="row" hidden><select id="frameSel"></select></div>
-
-        <details id="fed" style="margin-top:auto">
-          <summary>새 틀 등록 · 위치/글씨 세부 설정</summary>
-          <div class="ed">
-            <div class="row"><div class="f"><span class="label">틀 이름</span><input type="text" id="fName" placeholder="예: 총명 김민석"></div>
-              <div class="f"><span class="label">틀 이미지 (1080×1920)</span><input type="file" id="fImg" accept="image/*"></div></div>
-            <div class="row"><div class="f"><span class="label">기본 배치</span><select id="fPreset"><option value="kimyong">김용형 (출처 아래 한 줄)</option><option value="kms">총명형 (출처 위 두 줄)</option></select></div>
-              <div class="f s"><span class="label">주인공</span><input type="text" id="fWho" placeholder="김민석"></div></div>
-            <div class="row">
-              <div class="f s"><span class="label">영상 위(px)</span><input type="number" id="fVy"></div>
-              <div class="f s"><span class="label">영상 높이(px)</span><input type="number" id="fVh"></div>
-              <div class="f"><span class="label">화면 맞춤</span><select id="fFit"><option value="contain">가로 다 보이게</option><option value="cover">꽉 채우기</option></select></div>
-            </div>
-            <div class="row" hidden><span id="fZv">100%</span><input type="range" id="fZ" min="100" max="250" step="5" value="100"></div>
-            <div class="f"><span class="label">출처 양식 ({날짜} {방송} {채널})</span><textarea id="fTpl" rows="2"></textarea></div>
-            <div class="row">
-              <div class="f s"><span class="label">출처 위치(px)</span><input type="number" id="fSy"></div>
-              <div class="f s"><span class="label">글자 크기</span><input type="number" id="fSs"></div>
-              <div class="f s"><span class="label">글자 색</span><input type="text" id="fSc"></div>
-            </div>
-            <div class="row"><button class="blue" id="fSave" type="button">이 틀 저장</button><button id="fNew" type="button">새 틀로</button><button id="fDel" type="button">이 틀 지우기</button></div>
-            <p class="msg" id="fMsg" role="status"></p>
-          </div>
-        </details>
-      </section>
+    <!-- 숨김 상태 요소(기존 스크립트 호환용) -->
+    <div hidden>
+      <div id="ws1"><span class="wnum">1</span><span id="ws1Sub"></span></div>
+      <div id="ws2"><span class="wnum">2</span><span id="ws2Sub"></span></div>
+      <div id="ws3"><span class="wnum">3</span><span id="ws3Sub"></span></div>
+      <div id="ws4"><span class="wnum">4</span><span id="ws4Sub"></span></div>
     </div>
 
-    <!-- 오른쪽 미리보기 + 화면·출처 설정 -->
-    <aside class="pv-card">
-      <div class="card-head"><h2 class="sec-title">미리보기 · 출처</h2><span class="sec-sub" id="pvFrameName"></span></div>
-      <canvas id="fPrev" width="540" height="960" aria-label="틀 미리보기"></canvas>
+    <!-- 상단 2단 작업대: 왼쪽(영상+틀·출처) / 오른쪽(미리보기 모니터) -->
+    <div class="studio">
+      <div class="col">
+        <!-- 1. 원본 영상 -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="sec-title">원본 영상</h2>
+            <span class="sec-sub">파일은 서버로 전송되지 않고 브라우저에서 바로 처리됩니다</span>
+          </div>
+          <label class="drop" id="drop" for="file">
+            <b>영상 파일 선택 (mp4)</b>
+            <span>또는 여기로 파일을 끌어다 놓으세요</span>
+          </label>
+          <input type="file" id="file" accept="video/*" hidden>
+          <video id="v" controls playsinline hidden></video>
+        </section>
 
-      <div class="row" style="justify-content:space-between;align-items:center">
-        <span class="label">화면 맞춤</span>
-        <div class="seg" id="qFitSeg">
-          <button type="button" data-fit="cover">꽉 채우기</button>
-          <button type="button" data-fit="contain">가로 전체</button>
+        <!-- 2. 틀 고르기 -->
+        <section class="card" style="flex:1">
+          <div class="card-head">
+            <h2 class="sec-title">틀 선택</h2>
+            <span class="sec-sub">클릭하면 오른쪽 미리보기에 바로 적용됩니다</span>
+          </div>
+
+          <div class="utabs" id="fTabs" role="tablist">
+            <button type="button" class="utab on" data-g="all">전체 (13)</button>
+            <button type="button" class="utab" data-g="김용">유용한 김용</button>
+            <button type="button" class="utab" data-g="김민석">총명 김민석</button>
+            <button type="button" class="utab" data-g="mine">내 틀</button>
+          </div>
+
+          <div class="fgallery" id="fGallery" aria-label="틀 목록"></div>
+
+          <div class="row" hidden><select id="frameSel"></select></div>
+
+          <details id="fed" style="margin-top:auto">
+            <summary>새 틀 등록 · 위치/글씨 세부 설정</summary>
+            <div class="ed">
+              <div class="row">
+                <div class="f"><span class="label">틀 이름</span><input type="text" id="fName" placeholder="예: 총명 김민석">
+                </div>
+                <div class="f"><span class="label">틀 이미지 (1080×1920)</span><input type="file" id="fImg"
+                    accept="image/*"></div>
+              </div>
+              <div class="row">
+                <div class="f"><span class="label">기본 배치</span><select id="fPreset">
+                    <option value="kimyong">김용형 (출처 아래 한 줄)</option>
+                    <option value="kms">총명형 (출처 위 두 줄)</option>
+                  </select></div>
+                <div class="f s"><span class="label">주인공</span><input type="text" id="fWho" placeholder="김민석"></div>
+              </div>
+              <div class="row">
+                <div class="f s"><span class="label">영상 위(px)</span><input type="number" id="fVy"></div>
+                <div class="f s"><span class="label">영상 높이(px)</span><input type="number" id="fVh"></div>
+                <div class="f"><span class="label">화면 맞춤</span><select id="fFit">
+                    <option value="contain">가로 다 보이게</option>
+                    <option value="cover">꽉 채우기</option>
+                  </select></div>
+              </div>
+              <div class="row" hidden><span id="fZv">100%</span><input type="range" id="fZ" min="100" max="250" step="5"
+                  value="100"></div>
+              <div class="f"><span class="label">출처 양식 ({날짜} {방송} {채널})</span><textarea id="fTpl" rows="2"></textarea>
+              </div>
+              <div class="row">
+                <div class="f s"><span class="label">출처 위치(px)</span><input type="number" id="fSy"></div>
+                <div class="f s"><span class="label">글자 크기</span><input type="number" id="fSs"></div>
+                <div class="f s"><span class="label">글자 색</span><input type="text" id="fSc"></div>
+              </div>
+              <div class="row"><button class="blue" id="fSave" type="button">이 틀 저장</button><button id="fNew"
+                  type="button">새 틀로</button><button id="fDel" type="button">이 틀 지우기</button></div>
+              <p class="msg" id="fMsg" role="status"></p>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <!-- 오른쪽 미리보기 + 화면·출처 설정 -->
+      <aside class="pv-card">
+        <div class="card-head">
+          <h2 class="sec-title">미리보기 · 출처</h2><span class="sec-sub" id="pvFrameName"></span>
+        </div>
+        <canvas id="fPrev" width="540" height="960" aria-label="틀 미리보기"></canvas>
+
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <span class="label">화면 맞춤</span>
+          <div class="seg" id="qFitSeg">
+            <button type="button" data-fit="cover">꽉 채우기</button>
+            <button type="button" data-fit="contain">가로 전체</button>
+          </div>
+        </div>
+
+        <p class="pv-hint">미리보기를 <b>끌면 위치 이동</b>, 마우스 휠로 <b>확대·축소</b></p>
+
+        <div class="adj">
+          <div class="adj-zoom">
+            <span class="label">확대 <b id="qZv">100%</b></span>
+            <div class="zrow">
+              <button type="button" class="adj-btn" id="qZm" aria-label="축소">−</button>
+              <input type="range" id="qZ" min="100" max="250" step="5" value="100" aria-label="영상 확대">
+              <button type="button" class="adj-btn" id="qZp" aria-label="확대">+</button>
+            </div>
+          </div>
+          <div class="adj-pad" aria-label="영상 위치">
+            <span></span><button type="button" class="adj-btn" data-mv="0,-1" aria-label="위로">↑</button><span></span>
+            <button type="button" class="adj-btn" data-mv="-1,0" aria-label="왼쪽으로">←</button>
+            <button type="button" class="adj-btn mid" id="qCenter" aria-label="가운데로">가운데</button>
+            <button type="button" class="adj-btn" data-mv="1,0" aria-label="오른쪽으로">→</button>
+            <span></span><button type="button" class="adj-btn" data-mv="0,1" aria-label="아래로">↓</button><span></span>
+          </div>
+        </div>
+        <button type="button" id="qZReset" class="adj-reset">처음대로 (100% · 가운데)</button>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <div class="f"><span class="label">날짜 (6자리)</span><input type="text" id="sDate" placeholder="261122"></div>
+          <button type="button" id="sToday">오늘</button>
+        </div>
+        <div class="f"><span class="label">방송 · 행사명</span><input type="text" id="sProg" list="progList"
+            placeholder="장윤선의 취재편의점"><datalist id="progList"></datalist></div>
+        <div class="f"><span class="label">채널</span><input type="text" id="sChan" list="chanList"
+            placeholder="취재편의점"><datalist id="chanList"></datalist></div>
+        <div class="src-line" id="srcPrev"></div>
+      </aside>
+    </div>
+
+    <!-- 3. 대목 고르기 (1040px 전폭 컴팩트 바) -->
+    <section class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <h2 class="sec-title">대목 고르기</h2>
+        <div class="utabs" id="aiTabs" style="border-bottom:0">
+          <button type="button" class="utab on" data-m="paste">AI 채팅창에 붙여넣기</button>
+          <button type="button" class="utab" data-m="gemini">제미나이 열쇠</button>
+          <button type="button" class="utab" data-m="claude">Claude 열쇠</button>
         </div>
       </div>
-
-      <div class="row" style="align-items:center">
-        <div class="f"><span class="label">영상 확대 · <b id="qZv" style="color:var(--fg)">100%</b></span><input type="range" id="qZ" min="100" max="250" step="5" value="100" aria-label="영상 확대"></div>
-        <button type="button" class="sm-btn" id="qZReset">100%</button>
-      </div>
-
-      <div class="divider"></div>
+      <div hidden><select id="aiMode">
+          <option value="paste">paste</option>
+          <option value="gemini">gemini</option>
+          <option value="claude">claude</option>
+        </select></div>
 
       <div class="row">
-        <div class="f"><span class="label">날짜 (6자리)</span><input type="text" id="sDate" placeholder="261122"></div>
-        <button type="button" id="sToday">오늘</button>
+        <div class="f" id="keyBox" hidden><span class="label">API 열쇠 (브라우저에 저장)</span><input type="password" id="aiKey"
+            autocomplete="off" placeholder="API Key"></div>
+        <div class="f"><span class="label">주인공</span><input type="text" id="who" placeholder="김민석"></div>
+        <div class="f s"><span class="label">개수</span><input type="number" id="cnt" value="6" min="1" max="12"></div>
+        <div class="f s"><span class="label">앞뒤 여유(초)</span><input type="number" id="pad" value="5" min="0" max="10">
+        </div>
+        <div class="f" id="multiRow"><span class="label">여러 명 나오는 장면</span>
+          <div class="row" style="gap:6px;flex-wrap:nowrap">
+            <select id="multi">
+              <option value="all">모두 보이게</option>
+              <option value="follow">주인공 따라가기</option>
+            </select>
+            <button type="button" id="pickFace" style="white-space:nowrap">얼굴 지정</button>
+            <button type="button" id="clearFace" hidden style="white-space:nowrap">지우기</button>
+          </div>
+        </div>
+        <button class="go" id="go" disabled>쇼츠 뽑기</button>
+        <button id="stop" type="button" hidden>멈추기</button>
       </div>
-      <div class="f"><span class="label">방송 · 행사명</span><input type="text" id="sProg" list="progList" placeholder="장윤선의 취재편의점"><datalist id="progList"></datalist></div>
-      <div class="f"><span class="label">채널</span><input type="text" id="sChan" list="chanList" placeholder="취재편의점"><datalist id="chanList"></datalist></div>
-      <div class="src-line" id="srcPrev"></div>
-    </aside>
+      <div class="faces" id="faces"></div>
+
+      <ul class="steps-row" id="steps">
+        <li data-k="asr">
+          <div class="s-left"><span class="dot"></span><span>소리 받아쓰기</span></div><small></small>
+        </li>
+        <li data-k="ai">
+          <div class="s-left"><span class="dot"></span><span>대목 선정</span></div><small></small>
+        </li>
+        <li data-k="frame">
+          <div class="s-left"><span class="dot"></span><span>화면 위치 맞춤</span></div><small></small>
+        </li>
+      </ul>
+      <div class="bar"><i id="bar"></i></div>
+
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <p class="msg" id="msg">영상을 넣으면 시작할 수 있습니다.</p>
+        <details id="scriptBox" hidden style="border:0;padding:0">
+          <summary>받아쓴 대본 보기</summary>
+          <div class="col" style="gap:6px;margin-top:8px">
+            <div class="row"><button type="button" class="sm-btn" id="copyScript">대본 복사</button><span class="note"
+                id="scriptMsg"></span></div>
+            <pre id="scriptText"></pre>
+          </div>
+        </details>
+      </div>
+
+      <div class="paste" id="pasteBox" hidden>
+        <div class="paste-top">
+          <div class="row" style="align-items:center">
+            <button class="blue" id="copyQ" type="button">1. 질문 복사</button>
+            <span class="note" id="copyMsg">복사한 뒤 사용 중인 AI 채팅창에 붙여넣으세요.</span>
+          </div>
+          <div class="ai-links">
+            <a class="ai-link" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+            <a class="ai-link" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+            <a class="ai-link" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
+          </div>
+        </div>
+        <textarea id="answer" rows="4" placeholder="2. AI가 출력한 [ { ... } ] JSON 결과를 그대로 붙여넣으세요"></textarea>
+        <div class="row" style="justify-content:flex-end"><button class="go" id="useA" type="button">3. 답 적용하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 뽑힌 쇼츠 -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="sec-title">뽑힌 쇼츠</h2>
+          <p class="sec-sub">썸네일을 누르면 미리 재생됩니다 · 제목을 수정하면 저장 파일명에 반영됩니다</p>
+        </div>
+        <button class="blue" id="saveall" disabled>전부 저장</button>
+      </div>
+      <div class="clips" id="clips">
+        <div class="empty">영상을 넣고 ‘쇼츠 뽑기’를 실행하면 이곳에 후보 목록이 표시됩니다.</div>
+      </div>
+    </section>
   </div>
+  <video id="rv" class="hid" playsinline preload="auto" muted></video>
+  <video id="tv" class="hid" playsinline preload="auto" muted></video>
+  <video id="av" class="hid" playsinline preload="auto" muted></video>
 
-  <!-- 3. 대목 고르기 (1040px 전폭 컴팩트 바) -->
-  <section class="card" style="margin-bottom:16px">
-    <div class="card-head">
-      <h2 class="sec-title">대목 고르기</h2>
-      <div class="utabs" id="aiTabs" style="border-bottom:0">
-        <button type="button" class="utab on" data-m="paste">AI 채팅창에 붙여넣기</button>
-        <button type="button" class="utab" data-m="gemini">제미나이 열쇠</button>
-        <button type="button" class="utab" data-m="claude">Claude 열쇠</button>
-      </div>
-    </div>
-    <div hidden><select id="aiMode"><option value="paste">paste</option><option value="gemini">gemini</option><option value="claude">claude</option></select></div>
+  <script type="module">
+    const $ = id => document.getElementById(id);
+    const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
 
-    <div class="row">
-      <div class="f" id="keyBox" hidden><span class="label">API 열쇠 (브라우저에 저장)</span><input type="password" id="aiKey" autocomplete="off" placeholder="API Key"></div>
-      <div class="f"><span class="label">주인공</span><input type="text" id="who" placeholder="김민석"></div>
-      <div class="f s"><span class="label">개수</span><input type="number" id="cnt" value="6" min="1" max="12"></div>
-      <div class="f s"><span class="label">앞뒤 여유(초)</span><input type="number" id="pad" value="5" min="0" max="10"></div>
-      <div class="f" id="multiRow"><span class="label">여러 명 나오는 장면</span>
-        <div class="row" style="gap:6px;flex-wrap:nowrap">
-          <select id="multi"><option value="all">모두 보이게</option><option value="follow">주인공 따라가기</option></select>
-          <button type="button" id="pickFace" style="white-space:nowrap">얼굴 지정</button>
-          <button type="button" id="clearFace" hidden style="white-space:nowrap">지우기</button>
-        </div>
-      </div>
-      <button class="go" id="go" disabled>쇼츠 뽑기</button>
-      <button id="stop" type="button" hidden>멈추기</button>
-    </div>
-    <div class="faces" id="faces"></div>
+    /* ---------- 잠금 ---------- */
+    const PASS = 'd3cf6b77fdeae5ff43871acc766c91e3bca9b7d3b3a6c8c073d1ec073d1ec0751df786d'.length === 64 ? 'd3cf6b77fdeae5ff43871acc766c91e3bca9b7d3b3a6c8c073d1ec0751df786d' : 'd3cf6b77fdeae5ff43871acc766c91e3bca9b7d3b3a6c8c073d1ec0751df786d';
+    const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+    function open() { $('gate').hidden = true; $('app').hidden = false; boot(); }
+    $('gf').addEventListener('submit', async e => { e.preventDefault(); if (await sha($('pw').value.trim()) === PASS) { store.set('sf_ok', PASS); open() } else { $('gm').textContent = '비밀번호가 맞지 않습니다.'; $('pw').select() } });
 
-    <ul class="steps-row" id="steps">
-      <li data-k="asr"><div class="s-left"><span class="dot"></span><span>소리 받아쓰기</span></div><small></small></li>
-      <li data-k="ai"><div class="s-left"><span class="dot"></span><span>대목 선정</span></div><small></small></li>
-      <li data-k="frame"><div class="s-left"><span class="dot"></span><span>화면 위치 맞춤</span></div><small></small></li>
-    </ul>
-    <div class="bar"><i id="bar"></i></div>
+    /* ---------- 공통 ---------- */
+    const TF = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1/dist/transformers.min.js';
+    const FACEAPI = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js';
+    const FACEMODEL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+    const MAXLEN = 59;
+    let file = null, url = null, clips = [], busy = false, making = false, savingIdx = -1, stopReq = false, lines = null, lastPrompt = '', target = null, cur = null, activeTab = 'all';
+    const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), x = Math.floor(s % 60); return `${m}:${String(x).padStart(2, '0')}` };
+    const fmt1 = s => { s = Math.max(0, s); const m = Math.floor(s / 60), x = (s % 60).toFixed(1); return `${m}:${x.padStart(4, '0')}` };
+    const step = (k, st, t) => { const li = document.querySelector(`#steps li[data-k="${k}"]`); li.className = st || ''; if (t !== undefined) li.querySelector('small').textContent = t };
+    const msg = (t, err) => { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : '') };
+    const prog = p => $('bar').style.width = (Math.max(0, Math.min(1, p)) * 100).toFixed(1) + '%';
+    const seek = (v, t) => new Promise(r => { const f = () => { v.removeEventListener('seeked', f); r() }; v.addEventListener('seeked', f); v.currentTime = Math.max(0, t) });
 
-    <div class="row" style="justify-content:space-between;align-items:center">
-      <p class="msg" id="msg">영상을 넣으면 시작할 수 있습니다.</p>
-      <details id="scriptBox" hidden style="border:0;padding:0"><summary>받아쓴 대본 보기</summary><div class="col" style="gap:6px;margin-top:8px"><div class="row"><button type="button" class="sm-btn" id="copyScript">대본 복사</button><span class="note" id="scriptMsg"></span></div><pre id="scriptText"></pre></div></details>
-    </div>
+    function refresh() {
+      $('go').disabled = !file || busy || !(cur && cur.id); $('saveall').disabled = !clips.length || busy;
+      document.querySelectorAll('.clip [data-a="save"]').forEach((b, i) => {
+        b.disabled = busy;
+        b.textContent = making ? '맞추는 중…' : savingIdx === i ? '저장 중…' : savingIdx >= 0 ? '대기 중' : busy ? '대기 중' : '저장'
+      });
+      document.querySelectorAll('.clip .nudge button,.clip [data-a="del"]').forEach(b => b.disabled = busy);
+      $('stop').hidden = !busy; $('stop').disabled = stopReq; $('stop').textContent = stopReq ? '멈추는 중…' : '멈추기';
+    }
+    $('stop').addEventListener('click', () => { stopReq = true; refresh(); msg('작업을 멈추는 중입니다…') });
 
-    <div class="paste" id="pasteBox" hidden>
-      <div class="paste-top">
-        <div class="row" style="align-items:center">
-          <button class="blue" id="copyQ" type="button">1. 질문 복사</button>
-          <span class="note" id="copyMsg">복사한 뒤 사용 중인 AI 채팅창에 붙여넣으세요.</span>
-        </div>
-        <div class="ai-links">
-          <a class="ai-link" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
-          <a class="ai-link" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
-          <a class="ai-link" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
-        </div>
-      </div>
-      <textarea id="answer" rows="4" placeholder="2. AI가 출력한 [ { ... } ] JSON 결과를 그대로 붙여넣으세요"></textarea>
-      <div class="row" style="justify-content:flex-end"><button class="go" id="useA" type="button">3. 답 적용하기</button></div>
-    </div>
-  </section>
+    /* ---------- 틀 저장소 (IndexedDB) ---------- */
+    const PRESET = {
+      kimyong: { video: { y: 620, h: 608, fit: 'contain' }, src: { tpl: '{날짜}_{방송} @{채널}', y: 1592, size: 30, color: '#c8c8c8' } },
+      kms: { video: { y: 620, h: 812, fit: 'cover' }, src: { tpl: '자료출처: {채널}\n{날짜}_{방송}', y: 45, size: 30, color: '#e2e6ee' } }
+    };
+    const BLANK = () => ({ id: null, name: '', who: '', blob: null, ...structuredClone(PRESET.kimyong) });
+    const BUILTIN = [{ "id": "b01", "name": "유용한김용 · 16:9 · 흰 종이", "who": "김용", "file": "frames/b01.webp", "video": { "y": 653, "h": 614, "fit": "cover" }, "src": { "tpl": "{날짜}_{방송} @{채널}", "y": 1592, "size": 30, "color": "#000000" } }, { "id": "b02", "name": "유용한김용 · 16:9 · 남색", "who": "김용", "file": "frames/b02.webp", "video": { "y": 653, "h": 614, "fit": "cover" }, "src": { "tpl": "{날짜}_{방송} @{채널}", "y": 1592, "size": 30, "color": "#c8c8c8" } }, { "id": "b03", "name": "유용한김용 · 4:3 · 흰 종이", "who": "김용", "file": "frames/b03.webp", "video": { "y": 617, "h": 814, "fit": "cover" }, "src": { "tpl": "{날짜}_{방송} @{채널}", "y": 1765, "size": 30, "color": "#000000" } }, { "id": "b04", "name": "유용한김용 · 4:3 · 남색", "who": "김용", "file": "frames/b04.webp", "video": { "y": 617, "h": 814, "fit": "cover" }, "src": { "tpl": "{날짜}_{방송} @{채널}", "y": 1765, "size": 30, "color": "#c8c8c8" } }, { "id": "b05", "name": "총명김민석 · 16:9 · 검정", "who": "김민석", "file": "frames/b05.webp", "video": { "y": 653, "h": 614, "fit": "cover" }, "src": { "tpl": "자료출처: {채널}\n{날짜}_{방송}", "y": 45, "size": 30, "color": "#e2e6ee" } }, { "id": "b06", "name": "총명김민석 · 16:9 · 남색 결", "who": "김민석", "file": "frames/b06.webp", "video": { "y": 653, "h": 614, "fit": "cover" }, "src": { "tpl": "자료출처: {채널}\n{날짜}_{방송}", "y": 45, "size": 30, "color": "#e2e6ee" } }, { "id": "b07", "name": "총명김민석 · 4:3 · 남색 결", "who": "김민석", "file": "frames/b07.webp", "video": { "y": 617, "h": 814, "fit": "cover" }, "src": { "tpl": "자료출처: {채널}\n{날짜}_{방송}", "y": 45, "size": 30, "color": "#e2e6ee" } }, { "id": "b08", "name": "총명김민석 · 4:3 · 흰 종이", "who": "김민석", "file": "frames/b08.webp", "video": { "y": 617, "h": 814, "fit": "cover" }, "src": { "tpl": "자료출처: {채널}\n{날짜}_{방송}", "y": 45, "size": 30, "color": "#000000" } }, { "id": "b09", "name": "총명김민석 · 4:3 · 검정 1", "who": "김민석", "file": "frames/b09.webp", "video": { "y": 617, "h": 814, "fit": "cover" }, "src": { "tpl": "자료출처: {채널}\n{날짜}_{방송}", "y": 45, "size": 30, "color": "#e2e6ee" } }, { "id": "b10", "name": "총명김민석 · 4:3 · 검정 2", "who": "김민석", "file": "frames/b10.webp", "video": { "y": 617, "h": 814, "fit": "cover" }, "src": { "tpl": "자료출처: {채널}\n{날짜}_{방송}", "y": 45, "size": 30, "color": "#e2e6ee" } }, { "id": "b11", "name": "총명김민석 · 4:3 · 흰 종이 2", "who": "김민석", "file": "frames/b11.webp", "video": { "y": 617, "h": 814, "fit": "cover" }, "src": { "tpl": "자료출처: {채널}\n{날짜}_{방송}", "y": 45, "size": 30, "color": "#000000" } }, { "id": "b12", "name": "총명김민석 · 4:3 · 남색 결 2", "who": "김민석", "file": "frames/b12.webp", "video": { "y": 617, "h": 814, "fit": "cover" }, "src": { "tpl": "자료출처: {채널}\n{날짜}_{방송}", "y": 45, "size": 30, "color": "#e2e6ee" } }, { "id": "b13", "name": "총명김민석 · 4:3 · 국회 밤", "who": "김민석", "file": "frames/b13.webp", "video": { "y": 617, "h": 814, "fit": "cover" }, "src": { "tpl": "자료출처: {채널}\n{날짜}_{방송}", "y": 45, "size": 30, "color": "#e2e6ee" } }];
+    let idb = null, frames = []; const imgCache = new Map(), thumbUrlCache = new Map();
+    function idbOpen() { return new Promise((res, rej) => { const r = indexedDB.open('shorts-factory', 1); r.onupgradeneeded = () => r.result.createObjectStore('frames', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) }) }
+    const os = m => idb.transaction('frames', m).objectStore('frames');
+    const idbAll = () => new Promise(r => { const q = os('readonly').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]) });
+    const idbPut = o => new Promise((r, j) => { const q = os('readwrite').put(o); q.onsuccess = r; q.onerror = () => j(q.error) });
+    const idbDel = id => new Promise(r => { const q = os('readwrite').delete(id); q.onsuccess = r; q.onerror = r });
+    function frameImg(f) {
+      if (!f || (!f.blob && !f.file)) return Promise.resolve(null); if (imgCache.has(f.id)) return imgCache.get(f.id);
+      const p = (async () => {
+        if (!f.blob) { try { const r = await fetch(f.file); if (!r.ok) throw 0; f.blob = await r.blob() } catch (e) { imgCache.delete(f.id); return null } }
+        const im = new Image(); im.src = URL.createObjectURL(f.blob); return await new Promise(r => { im.onload = () => r(im); im.onerror = () => { imgCache.delete(f.id); r(null) } })
+      })();
+      imgCache.set(f.id, p); return p;
+    }
 
-  <!-- 4. 뽑힌 쇼츠 -->
-  <section class="card">
-    <div class="card-head">
-      <div>
-        <h2 class="sec-title">뽑힌 쇼츠</h2>
-        <p class="sec-sub">썸네일을 누르면 미리 재생됩니다 · 제목을 수정하면 저장 파일명에 반영됩니다</p>
-      </div>
-      <button class="blue" id="saveall" disabled>전부 저장</button>
-    </div>
-    <div class="clips" id="clips"><div class="empty">영상을 넣고 ‘쇼츠 뽑기’를 실행하면 이곳에 후보 목록이 표시됩니다.</div></div>
-  </section>
-</div>
-<video id="rv" class="hid" playsinline preload="auto" muted></video>
-<video id="tv" class="hid" playsinline preload="auto" muted></video>
-<video id="av" class="hid" playsinline preload="auto" muted></video>
+    function frameThumbUrl(f) {
+      if (f.file) return f.file;
+      if (f.blob) { if (!thumbUrlCache.has(f.id)) thumbUrlCache.set(f.id, URL.createObjectURL(f.blob)); return thumbUrlCache.get(f.id); }
+      return '';
+    }
 
-<script type="module">
-const $=id=>document.getElementById(id);
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+    function renderGallery() {
+      const box = $('fGallery'); box.innerHTML = '';
+      const bIds = new Set(BUILTIN.map(b => b.id));
+      const list = frames.filter(f => {
+        if (activeTab === 'all') return true;
+        if (activeTab === 'mine') return !bIds.has(f.id) || f.edited;
+        return (f.who || '').includes(activeTab) || (f.name || '').includes(activeTab);
+      });
+      if (!list.length) {
+        box.innerHTML = '<div class="note" style="grid-column:1/-1;padding:16px;text-align:center">등록된 틀이 없습니다. 아래 ‘새 틀 등록’에서 추가할 수 있습니다.</div>';
+        return;
+      }
+      list.forEach(f => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'fcard' + (cur && cur.id === f.id ? ' on' : '');
+        const ratio = f.video.h > 700 ? '4:3' : '16:9';
+        const shortName = f.name.replace(/^(유용한김용|총명김민석)\s*·\s*(16:9|4:3)\s*·\s*/, '').replace(/^(유용한김용|총명김민석)\s*·\s*/, '');
+        const bg = frameThumbUrl(f);
+        card.innerHTML = `<div class="fthumb" style="${bg ? `background-image:url('${bg}')` : ''}"></div><div class="fmeta"><span class="fname">${shortName}${f.edited ? '*' : ''}</span><span class="fratio">${ratio}</span></div>`;
+        card.addEventListener('click', () => {
+          $('frameSel').value = f.id;
+          selectFrame();
+          redrawThumbs();
+          if (cur.video.fit === 'cover' && clips.some(c => !c.scenes)) reframeAll();
+        });
+        box.appendChild(card);
+      });
+    }
 
-/* ---------- 잠금 ---------- */
-const PASS='d3cf6b77fdeae5ff43871acc766c91e3bca9b7d3b3a6c8c073d1ec073d1ec0751df786d'.length===64?'d3cf6b77fdeae5ff43871acc766c91e3bca9b7d3b3a6c8c073d1ec0751df786d':'d3cf6b77fdeae5ff43871acc766c91e3bca9b7d3b3a6c8c073d1ec0751df786d';
-const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-function open(){ $('gate').hidden=true; $('app').hidden=false; boot(); }
-$('gf').addEventListener('submit',async e=>{e.preventDefault(); if(await sha($('pw').value.trim())===PASS){store.set('sf_ok',PASS);open()} else {$('gm').textContent='비밀번호가 맞지 않습니다.';$('pw').select()}});
-
-/* ---------- 공통 ---------- */
-const TF='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1/dist/transformers.min.js';
-const FACEAPI='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js';
-const FACEMODEL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
-const MAXLEN=59;
-let file=null,url=null,clips=[],busy=false,making=false,savingIdx=-1,stopReq=false,lines=null,lastPrompt='',target=null,cur=null,activeTab='all';
-const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=Math.floor(s%60);return `${m}:${String(x).padStart(2,'0')}`};
-const fmt1=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=(s%60).toFixed(1);return `${m}:${x.padStart(4,'0')}`};
-const step=(k,st,t)=>{const li=document.querySelector(`#steps li[data-k="${k}"]`);li.className=st||'';if(t!==undefined)li.querySelector('small').textContent=t};
-const msg=(t,err)=>{$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')};
-const prog=p=>$('bar').style.width=(Math.max(0,Math.min(1,p))*100).toFixed(1)+'%';
-const seek=(v,t)=>new Promise(r=>{const f=()=>{v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=Math.max(0,t)});
-
-function refresh(){ $('go').disabled=!file||busy||!(cur&&cur.id); $('saveall').disabled=!clips.length||busy;
-  document.querySelectorAll('.clip [data-a="save"]').forEach((b,i)=>{b.disabled=busy;
-    b.textContent=making?'맞추는 중…':savingIdx===i?'저장 중…':savingIdx>=0?'대기 중':busy?'대기 중':'저장'});
-  document.querySelectorAll('.clip .nudge button,.clip [data-a="del"]').forEach(b=>b.disabled=busy);
-  $('stop').hidden=!busy; $('stop').disabled=stopReq; $('stop').textContent=stopReq?'멈추는 중…':'멈추기'; }
-$('stop').addEventListener('click',()=>{stopReq=true;refresh();msg('작업을 멈추는 중입니다…')});
-
-/* ---------- 틀 저장소 (IndexedDB) ---------- */
-const PRESET={
-  kimyong:{video:{y:620,h:608,fit:'contain'},src:{tpl:'{날짜}_{방송} @{채널}',y:1592,size:30,color:'#c8c8c8'}},
-  kms:{video:{y:620,h:812,fit:'cover'},src:{tpl:'자료출처: {채널}\n{날짜}_{방송}',y:45,size:30,color:'#e2e6ee'}}
-};
-const BLANK=()=>({id:null,name:'',who:'',blob:null,...structuredClone(PRESET.kimyong)});
-const BUILTIN=[{"id":"b01","name":"유용한김용 · 16:9 · 흰 종이","who":"김용","file":"frames/b01.webp","video":{"y":653,"h":614,"fit":"cover"},"src":{"tpl":"{날짜}_{방송} @{채널}","y":1592,"size":30,"color":"#000000"}},{"id":"b02","name":"유용한김용 · 16:9 · 남색","who":"김용","file":"frames/b02.webp","video":{"y":653,"h":614,"fit":"cover"},"src":{"tpl":"{날짜}_{방송} @{채널}","y":1592,"size":30,"color":"#c8c8c8"}},{"id":"b03","name":"유용한김용 · 4:3 · 흰 종이","who":"김용","file":"frames/b03.webp","video":{"y":617,"h":814,"fit":"cover"},"src":{"tpl":"{날짜}_{방송} @{채널}","y":1765,"size":30,"color":"#000000"}},{"id":"b04","name":"유용한김용 · 4:3 · 남색","who":"김용","file":"frames/b04.webp","video":{"y":617,"h":814,"fit":"cover"},"src":{"tpl":"{날짜}_{방송} @{채널}","y":1765,"size":30,"color":"#c8c8c8"}},{"id":"b05","name":"총명김민석 · 16:9 · 검정","who":"김민석","file":"frames/b05.webp","video":{"y":653,"h":614,"fit":"cover"},"src":{"tpl":"자료출처: {채널}\n{날짜}_{방송}","y":45,"size":30,"color":"#e2e6ee"}},{"id":"b06","name":"총명김민석 · 16:9 · 남색 결","who":"김민석","file":"frames/b06.webp","video":{"y":653,"h":614,"fit":"cover"},"src":{"tpl":"자료출처: {채널}\n{날짜}_{방송}","y":45,"size":30,"color":"#e2e6ee"}},{"id":"b07","name":"총명김민석 · 4:3 · 남색 결","who":"김민석","file":"frames/b07.webp","video":{"y":617,"h":814,"fit":"cover"},"src":{"tpl":"자료출처: {채널}\n{날짜}_{방송}","y":45,"size":30,"color":"#e2e6ee"}},{"id":"b08","name":"총명김민석 · 4:3 · 흰 종이","who":"김민석","file":"frames/b08.webp","video":{"y":617,"h":814,"fit":"cover"},"src":{"tpl":"자료출처: {채널}\n{날짜}_{방송}","y":45,"size":30,"color":"#000000"}},{"id":"b09","name":"총명김민석 · 4:3 · 검정 1","who":"김민석","file":"frames/b09.webp","video":{"y":617,"h":814,"fit":"cover"},"src":{"tpl":"자료출처: {채널}\n{날짜}_{방송}","y":45,"size":30,"color":"#e2e6ee"}},{"id":"b10","name":"총명김민석 · 4:3 · 검정 2","who":"김민석","file":"frames/b10.webp","video":{"y":617,"h":814,"fit":"cover"},"src":{"tpl":"자료출처: {채널}\n{날짜}_{방송}","y":45,"size":30,"color":"#e2e6ee"}},{"id":"b11","name":"총명김민석 · 4:3 · 흰 종이 2","who":"김민석","file":"frames/b11.webp","video":{"y":617,"h":814,"fit":"cover"},"src":{"tpl":"자료출처: {채널}\n{날짜}_{방송}","y":45,"size":30,"color":"#000000"}},{"id":"b12","name":"총명김민석 · 4:3 · 남색 결 2","who":"김민석","file":"frames/b12.webp","video":{"y":617,"h":814,"fit":"cover"},"src":{"tpl":"자료출처: {채널}\n{날짜}_{방송}","y":45,"size":30,"color":"#e2e6ee"}},{"id":"b13","name":"총명김민석 · 4:3 · 국회 밤","who":"김민석","file":"frames/b13.webp","video":{"y":617,"h":814,"fit":"cover"},"src":{"tpl":"자료출처: {채널}\n{날짜}_{방송}","y":45,"size":30,"color":"#e2e6ee"}}];
-let idb=null,frames=[];const imgCache=new Map(),thumbUrlCache=new Map();
-function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('shorts-factory',1);r.onupgradeneeded=()=>r.result.createObjectStore('frames',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-const os=m=>idb.transaction('frames',m).objectStore('frames');
-const idbAll=()=>new Promise(r=>{const q=os('readonly').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])});
-const idbPut=o=>new Promise((r,j)=>{const q=os('readwrite').put(o);q.onsuccess=r;q.onerror=()=>j(q.error)});
-const idbDel=id=>new Promise(r=>{const q=os('readwrite').delete(id);q.onsuccess=r;q.onerror=r});
-function frameImg(f){ if(!f||(!f.blob&&!f.file))return Promise.resolve(null); if(imgCache.has(f.id))return imgCache.get(f.id);
-  const p=(async()=>{ if(!f.blob){try{const r=await fetch(f.file);if(!r.ok)throw 0;f.blob=await r.blob()}catch(e){imgCache.delete(f.id);return null}}
-    const im=new Image(); im.src=URL.createObjectURL(f.blob); return await new Promise(r=>{im.onload=()=>r(im);im.onerror=()=>{imgCache.delete(f.id);r(null)}}) })();
-  imgCache.set(f.id,p); return p; }
-
-function frameThumbUrl(f){
-  if(f.file) return f.file;
-  if(f.blob){ if(!thumbUrlCache.has(f.id)) thumbUrlCache.set(f.id,URL.createObjectURL(f.blob)); return thumbUrlCache.get(f.id); }
-  return '';
-}
-
-function renderGallery(){
-  const box=$('fGallery'); box.innerHTML='';
-  const bIds=new Set(BUILTIN.map(b=>b.id));
-  const list=frames.filter(f=>{
-    if(activeTab==='all')return true;
-    if(activeTab==='mine')return !bIds.has(f.id)||f.edited;
-    return (f.who||'').includes(activeTab)||(f.name||'').includes(activeTab);
-  });
-  if(!list.length){
-    box.innerHTML='<div class="note" style="grid-column:1/-1;padding:16px;text-align:center">등록된 틀이 없습니다. 아래 ‘새 틀 등록’에서 추가할 수 있습니다.</div>';
-    return;
-  }
-  list.forEach(f=>{
-    const card=document.createElement('button');
-    card.type='button';
-    card.className='fcard'+(cur&&cur.id===f.id?' on':'');
-    const ratio=f.video.h>700?'4:3':'16:9';
-    const shortName=f.name.replace(/^(유용한김용|총명김민석)\s*·\s*(16:9|4:3)\s*·\s*/,'').replace(/^(유용한김용|총명김민석)\s*·\s*/,'');
-    const bg=frameThumbUrl(f);
-    card.innerHTML=`<div class="fthumb" style="${bg?`background-image:url('${bg}')`:''}"></div><div class="fmeta"><span class="fname">${shortName}${f.edited?'*':''}</span><span class="fratio">${ratio}</span></div>`;
-    card.addEventListener('click',()=>{
-      $('frameSel').value=f.id;
-      selectFrame();
-      redrawThumbs();
-      if(cur.video.fit==='cover'&&clips.some(c=>!c.scenes))reframeAll();
+    $('fTabs').addEventListener('click', e => {
+      const b = e.target.closest('[data-g]'); if (!b) return;
+      activeTab = b.dataset.g;
+      document.querySelectorAll('#fTabs .utab').forEach(x => x.classList.toggle('on', x === b));
+      renderGallery();
     });
-    box.appendChild(card);
-  });
-}
 
-$('fTabs').addEventListener('click',e=>{
-  const b=e.target.closest('[data-g]'); if(!b)return;
-  activeTab=b.dataset.g;
-  document.querySelectorAll('#fTabs .utab').forEach(x=>x.classList.toggle('on',x===b));
-  renderGallery();
-});
+    async function loadFrames(sel) {
+      try { idb = idb || await idbOpen(); frames = await idbAll(); } catch (e) { frames = []; msg('브라우저 저장소를 쓸 수 없습니다. 일반 창에서 열어 주세요.', true); }
+      const bIds = new Set(BUILTIN.map(b => b.id)), mine = frames.filter(f => !bIds.has(f.id)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      const base = BUILTIN.map(b => { const own = frames.find(f => f.id === b.id); return own ? { ...own, file: b.file, edited: true } : { ...structuredClone(b), builtin: true, holeDone: true } });
+      frames = [...base, ...mine];
+      $('frameSel').innerHTML = '';
+      const grp = (label, list) => { if (!list.length) return; const g = document.createElement('optgroup'); g.label = label; list.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name + (f.edited ? ' (내 설정)' : ''); g.appendChild(o) }); $('frameSel').appendChild(g) };
+      grp('기본 틀', base); grp('내가 넣은 틀', mine);
+      const want = sel || store.get('sf_frame'); $('frameSel').value = frames.some(f => f.id === want) ? want : (frames[0]?.id || ''); selectFrame();
+      if (!frames.length) { $('fed').open = true; newFrame() }
+    }
+    function syncQuickBar(f) {
+      const z = Math.round((f.video.zoom || 1) * 100);
+      $('qZ').value = z; $('qZv').textContent = z + '%';
+      document.querySelectorAll('#qFitSeg button').forEach(b => b.classList.toggle('on', b.dataset.fit === f.video.fit));
+    }
+    function selectFrame() {
+      cur = frames.find(f => f.id === $('frameSel').value) || BLANK(); if (cur.id) store.set('sf_frame', cur.id);
+      $('pvFrameName').textContent = cur.name || '';
+      $('who').value = (cur.id && store.get('sf_who_' + cur.id)) || cur.who || ''; fillEditor(cur); syncQuickBar(cur); updSrc(); drawPrev(); renderGallery();
+      $('multiRow').hidden = cur.video.fit !== 'cover'; refresh();
+      fixHole(cur);
+    }
+    async function fixHole(f) {
+      if (!f.id || !f.blob || f.holeDone) return; const hl = await holeOf(f.blob); if (cur !== f) return;
+      f.holeDone = true; if (!hl || (Math.abs(hl.y - f.video.y) <= 4 && Math.abs(hl.h - f.video.h) <= 8 && f.video.fit === 'cover')) { try { await idbPut(f) } catch (e) { } return }
+      f.video = { ...f.video, y: hl.y, h: hl.h, fit: 'cover' }; try { await idbPut(f) } catch (e) { } fillEditor(f); syncQuickBar(f); drawPrev(); $('multiRow').hidden = false; redrawThumbs();
+      msg(`‘${f.name}’ 틀의 영상 영역을 맞췄습니다 (${hl.y}px, 높이 ${hl.h}px).`)
+    }
+    function fillEditor(f) {
+      $('fName').value = f.name || ''; $('fWho').value = f.who || ''; $('fVy').value = f.video.y; $('fVh').value = f.video.h; $('fFit').value = f.video.fit; $('fZ').value = Math.round((f.video.zoom || 1) * 100); $('fZv').textContent = $('fZ').value + '%';
+      $('fTpl').value = f.src.tpl; $('fSy').value = f.src.y; $('fSs').value = f.src.size; $('fSc').value = f.src.color; $('fImg').value = '';
+      $('fDel').disabled = !f.id || !!f.builtin; $('fDel').dataset.label = f.edited ? '기본값으로 되돌리기' : '이 틀 지우기'; $('fDel').textContent = $('fDel').dataset.label; delete $('fSave').dataset.new; $('fPreset').value = f.video.fit === 'cover' ? 'kms' : 'kimyong'; setDirty(false);
+    }
 
-async function loadFrames(sel){
-  try{ idb=idb||await idbOpen(); frames=await idbAll(); }catch(e){ frames=[]; msg('브라우저 저장소를 쓸 수 없습니다. 일반 창에서 열어 주세요.',true); }
-  const bIds=new Set(BUILTIN.map(b=>b.id)), mine=frames.filter(f=>!bIds.has(f.id)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-  const base=BUILTIN.map(b=>{const own=frames.find(f=>f.id===b.id);return own?{...own,file:b.file,edited:true}:{...structuredClone(b),builtin:true,holeDone:true}});
-  frames=[...base,...mine];
-  $('frameSel').innerHTML='';
-  const grp=(label,list)=>{if(!list.length)return;const g=document.createElement('optgroup');g.label=label;list.forEach(f=>{const o=document.createElement('option');o.value=f.id;o.textContent=f.name+(f.edited?' (내 설정)':'');g.appendChild(o)});$('frameSel').appendChild(g)};
-  grp('기본 틀',base); grp('내가 넣은 틀',mine);
-  const want=sel||store.get('sf_frame'); $('frameSel').value=frames.some(f=>f.id===want)?want:(frames[0]?.id||''); selectFrame();
-  if(!frames.length){$('fed').open=true;newFrame()}
-}
-function syncQuickBar(f){
-  const z=Math.round((f.video.zoom||1)*100);
-  $('qZ').value=z; $('qZv').textContent=z+'%';
-  document.querySelectorAll('#qFitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.fit===f.video.fit));
-}
-function selectFrame(){
-  cur=frames.find(f=>f.id===$('frameSel').value)||BLANK(); if(cur.id)store.set('sf_frame',cur.id);
-  $('pvFrameName').textContent=cur.name||'';
-  $('who').value=(cur.id&&store.get('sf_who_'+cur.id))||cur.who||''; fillEditor(cur); syncQuickBar(cur); updSrc(); drawPrev(); renderGallery();
-  $('multiRow').hidden=cur.video.fit!=='cover'; refresh();
-  fixHole(cur);
-}
-async function fixHole(f){ if(!f.id||!f.blob||f.holeDone)return; const hl=await holeOf(f.blob); if(cur!==f)return;
-  f.holeDone=true; if(!hl||(Math.abs(hl.y-f.video.y)<=4&&Math.abs(hl.h-f.video.h)<=8&&f.video.fit==='cover')){try{await idbPut(f)}catch(e){}return}
-  f.video={...f.video,y:hl.y,h:hl.h,fit:'cover'}; try{await idbPut(f)}catch(e){} fillEditor(f); syncQuickBar(f); drawPrev(); $('multiRow').hidden=false; redrawThumbs();
-  msg(`‘${f.name}’ 틀의 영상 영역을 맞췄습니다 (${hl.y}px, 높이 ${hl.h}px).`) }
-function fillEditor(f){
-  $('fName').value=f.name||''; $('fWho').value=f.who||''; $('fVy').value=f.video.y; $('fVh').value=f.video.h; $('fFit').value=f.video.fit; $('fZ').value=Math.round((f.video.zoom||1)*100); $('fZv').textContent=$('fZ').value+'%';
-  $('fTpl').value=f.src.tpl; $('fSy').value=f.src.y; $('fSs').value=f.src.size; $('fSc').value=f.src.color; $('fImg').value='';
-  $('fDel').disabled=!f.id||!!f.builtin; $('fDel').dataset.label=f.edited?'기본값으로 되돌리기':'이 틀 지우기'; $('fDel').textContent=$('fDel').dataset.label; delete $('fSave').dataset.new; $('fPreset').value=f.video.fit==='cover'?'kms':'kimyong'; setDirty(false);
-}
+    /* 빠른 조절 바 */
+    $('qFitSeg').addEventListener('click', e => {
+      const b = e.target.closest('[data-fit]'); if (!b || !cur) return;
+      const fit = b.dataset.fit;
+      cur.video.fit = fit; $('fFit').value = fit;
+      syncQuickBar(cur); $('multiRow').hidden = fit !== 'cover';
+      drawPrev(); redrawThumbs();
+      if (fit === 'cover' && clips.some(c => !c.scenes)) reframeAll();
+    });
+    /* 확대·위치: 미리보기 끌기, 휠, ± 버튼, 상하좌우·가운데 */
+    let thumbTimer = 0;
+    const thumbsLater = () => { clearTimeout(thumbTimer); thumbTimer = setTimeout(redrawThumbs, 250) };
+    function room(f) { // 지금 확대에서 옮길 수 있는 범위(원본 대비 비율)
+      const v = $('v'); const vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return null;
+      const h = f.video.h, full = f.video.fit === 'cover', z = Math.max(1, f.video.zoom || 1);
+      const sc = (full ? Math.max(1080 / vw, h / vh) : Math.min(1080 / vw, h / vh)) * z;
+      const sw = Math.min(1080, vw * sc) / sc, sh = Math.min(h, vh * sc) / sc;
+      return { rx: (vw - sw) / 2 / vw, ry: (vh - sh) / 2 / vh, sc, vw, vh };
+    }
+    function clampPan(f) {
+      const r = room(f); if (!r) return;
+      f.video.dx = Math.max(-r.rx, Math.min(r.rx, f.video.dx || 0));
+      f.video.dy = Math.max(-r.ry, Math.min(r.ry, f.video.dy || 0));
+    }
+    function setZoom(z) {
+      if (!cur) return; z = Math.max(100, Math.min(250, Math.round(z / 5) * 5));
+      cur.video.zoom = z / 100; $('fZ').value = z; $('fZv').textContent = z + '%'; $('qZ').value = z; $('qZv').textContent = z + '%';
+      clampPan(cur); drawPrev(); thumbsLater();
+    }
+    function setPan(dx, dy) {
+      if (!cur) return; cur.video.dx = dx; cur.video.dy = dy; clampPan(cur); drawPrev(); thumbsLater();
+    }
+    $('qZ').addEventListener('input', () => setZoom(+$('qZ').value || 100));
+    $('qZm').addEventListener('click', () => setZoom(Math.round((cur?.video.zoom || 1) * 100) - 10));
+    $('qZp').addEventListener('click', () => setZoom(Math.round((cur?.video.zoom || 1) * 100) + 10));
+    document.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => {
+      if (!cur) return; const [mx, my] = b.dataset.mv.split(',').map(Number);
+      if ((cur.video.zoom || 1) <= 1 && !(room(cur)?.rx > 0.001 || room(cur)?.ry > 0.001)) setZoom(120); // 여유가 없으면 살짝 확대부터
+      setPan((cur.video.dx || 0) + mx * 0.03, (cur.video.dy || 0) + my * 0.03);
+    }));
+    $('qCenter').addEventListener('click', () => setPan(0, 0));
+    $('qZReset').addEventListener('click', () => { if (!cur) return; cur.video.dx = 0; cur.video.dy = 0; setZoom(100) });
+    (() => {
+      const cv = $('fPrev'); let drag = null;
+      cv.addEventListener('pointerdown', e => { if (!cur || !$('v').src) return; drag = { x: e.clientX, y: e.clientY, dx: cur.video.dx || 0, dy: cur.video.dy || 0 }; cv.setPointerCapture(e.pointerId); cv.classList.add('drag') });
+      cv.addEventListener('pointermove', e => {
+        if (!drag) return; const r = room(cur); if (!r) return;
+        const k = 1080 / cv.getBoundingClientRect().width; // 화면 px → 쇼츠 px
+        cur.video.dx = drag.dx - (e.clientX - drag.x) * k / r.sc / r.vw;
+        cur.video.dy = drag.dy - (e.clientY - drag.y) * k / r.sc / r.vh;
+        clampPan(cur); drawPrev();
+      });
+      const end = () => { if (!drag) return; drag = null; cv.classList.remove('drag'); thumbsLater() };
+      cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+      cv.addEventListener('wheel', e => { if (!cur || !$('v').src) return; e.preventDefault(); setZoom(Math.round((cur.video.zoom || 1) * 100) + (e.deltaY < 0 ? 5 : -5)) }, { passive: false });
+    })();
 
-/* 빠른 조절 바 */
-$('qFitSeg').addEventListener('click',e=>{
-  const b=e.target.closest('[data-fit]'); if(!b||!cur)return;
-  const fit=b.dataset.fit;
-  cur.video.fit=fit; $('fFit').value=fit;
-  syncQuickBar(cur); $('multiRow').hidden=fit!=='cover';
-  drawPrev(); redrawThumbs();
-  if(fit==='cover'&&clips.some(c=>!c.scenes))reframeAll();
-});
-$('qZ').addEventListener('input',()=>{
-  if(!cur)return;
-  const z=+$('qZ').value||100;
-  cur.video.zoom=z/100; $('fZ').value=z; $('fZv').textContent=z+'%'; $('qZv').textContent=z+'%';
-  drawPrev(); redrawThumbs();
-});
-$('qZReset').addEventListener('click',()=>{
-  if(!cur)return;
-  cur.video.zoom=1; $('fZ').value=100; $('fZv').textContent='100%'; $('qZ').value=100; $('qZv').textContent='100%';
-  drawPrev(); redrawThumbs();
-});
+    let dirty = false;
+    function setDirty(d) { dirty = d; $('fSave').classList.toggle('dirty', d); $('fSave').textContent = d ? '이 틀 저장 · 바뀐 것 저장 안 됨' : '이 틀 저장' }
+    const fmsg = (t, err) => { $('fMsg').textContent = t; $('fMsg').className = 'msg' + (err ? ' err' : '') };
+    let editBlob = null, editBlobUrl = null;
+    function setEditBlob(b) { if (editBlobUrl) { URL.revokeObjectURL(editBlobUrl); editBlobUrl = null } editBlob = b; if (b) editBlobUrl = URL.createObjectURL(b) }
+    async function holeOf(blob) {
+      if (!blob) return null; const u = URL.createObjectURL(blob); const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u }); URL.revokeObjectURL(u); if (!im) return null;
+      const W = 270, H = 480, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
+      let best = [0, -1], st = -1; for (let r = 0; r <= H; r++) { let n = 0; if (r < H) for (let q = 0; q < W; q++)if (d[(r * W + q) * 4 + 3] < 40) n++; if (r < H && n > W * 0.9) { if (st < 0) st = r } else if (st >= 0) { if (r - 1 - st > best[1] - best[0]) best = [st, r - 1]; st = -1 } }
+      if (best[1] - best[0] < 40) return null; const k = 1920 / H; const y = Math.floor(best[0] * k) - 3, h = Math.ceil((best[1] + 1) * k) + 3 - y; return { y, h }
+    }
+    async function applyHole(blob) { const hl = await holeOf(blob); if (!hl) return null; $('fVy').value = hl.y; $('fVh').value = hl.h; $('fFit').value = 'cover'; return hl }
+    function editorFrame() { return { video: { y: +$('fVy').value || 0, h: +$('fVh').value || 608, fit: $('fFit').value, zoom: (+$('fZ').value || 100) / 100, dx: cur?.video?.dx || 0, dy: cur?.video?.dy || 0 }, src: { tpl: $('fTpl').value, y: +$('fSy').value || 0, size: +$('fSs').value || 30, color: $('fSc').value || '#cccccc' } } }
+    $('fPreset').addEventListener('change', () => { setDirty(true); const p = PRESET[$('fPreset').value]; $('fVy').value = p.video.y; $('fVh').value = p.video.h; $('fFit').value = p.video.fit; $('fZ').value = 100; $('fZv').textContent = '100%'; $('fTpl').value = p.src.tpl; $('fSy').value = p.src.y; $('fSs').value = p.src.size; $('fSc').value = p.src.color; drawPrev(true) });
+    ['fName', 'fWho', 'fVy', 'fVh', 'fFit', 'fZ', 'fTpl', 'fSy', 'fSs', 'fSc'].forEach(k => $(k).addEventListener('input', () => { setDirty(true); $('fZv').textContent = $('fZ').value + '%'; syncQuickBar(editorFrame()); drawPrev(true) }));
+    $('fImg').addEventListener('change', async e => { setEditBlob(e.target.files[0] || null); setDirty(true); const hl = await applyHole(editBlob); if (hl) fmsg(`영상 영역 자동 맞춤 (${hl.y}px, 높이 ${hl.h}px).`); drawPrev(true) });
+    function newFrame() { setEditBlob(null); $('fImg').value = ''; $('fName').value = ''; $('fWho').value = ''; $('fDel').disabled = true; $('fSave').dataset.new = '1'; setDirty(true); drawPrev(true); fmsg('틀 이름과 이미지를 선택한 뒤 ‘이 틀 저장’을 누르세요.') }
+    $('fNew').addEventListener('click', newFrame);
+    $('fSave').addEventListener('click', async () => {
+      const isNew = $('fSave').dataset.new === '1' || !cur.id;
+      const name = $('fName').value.trim(); if (!name) return fmsg('틀 이름을 입력하세요.', true);
+      if (!isNew && !cur.blob && cur.file) await frameImg(cur);
+      let blob = editBlob || (isNew ? null : cur.blob); if (!blob) return fmsg('틀 이미지를 선택하세요.', true);
+      const f = { id: isNew ? 'f' + Date.now() : cur.id, name, who: $('fWho').value.trim(), blob, holeDone: true, ...editorFrame() };
+      try { idb = idb || await idbOpen(); await idbPut(f); delete $('fSave').dataset.new; imgCache.delete(f.id); thumbUrlCache.delete(f.id); setEditBlob(null); await loadFrames(f.id); fmsg('저장됨: ' + name); if (clips.length) { redrawThumbs(); if (cur.video.fit === 'cover' && clips.some(c => !c.scenes)) reframeAll() } } catch (e) { fmsg('저장 실패: ' + (e?.message || e), true) }
+    });
+    $('fDel').addEventListener('click', async () => {
+      if (!cur.id) return; const wasEdited = cur.edited;
+      if ($('fDel').dataset.sure !== '1') { $('fDel').dataset.sure = '1'; $('fDel').textContent = wasEdited ? '한 번 더 누르면 되돌아가요' : '한 번 더 누르면 지워져요'; setTimeout(() => { $('fDel').dataset.sure = ''; $('fDel').textContent = $('fDel').dataset.label || '이 틀 지우기' }, 3000); return }
+      const id = cur.id; await idbDel(id); imgCache.delete(id); thumbUrlCache.delete(id); $('fDel').dataset.sure = ''; store.set('sf_frame', wasEdited ? id : ''); await loadFrames(wasEdited ? id : undefined); fmsg(wasEdited ? '기본값으로 복구했습니다.' : '삭제했습니다.')
+    });
+    $('frameSel').addEventListener('change', () => { selectFrame(); redrawThumbs(); if (cur.video.fit === 'cover' && clips.some(c => !c.scenes)) reframeAll() });
+    $('fed').addEventListener('toggle', () => drawPrev($('fed').open));
 
-let dirty=false;
-function setDirty(d){dirty=d;$('fSave').classList.toggle('dirty',d);$('fSave').textContent=d?'이 틀 저장 · 바뀐 것 저장 안 됨':'이 틀 저장'}
-const fmsg=(t,err)=>{$('fMsg').textContent=t;$('fMsg').className='msg'+(err?' err':'')};
-let editBlob=null,editBlobUrl=null;
-function setEditBlob(b){if(editBlobUrl){URL.revokeObjectURL(editBlobUrl);editBlobUrl=null}editBlob=b;if(b)editBlobUrl=URL.createObjectURL(b)}
-async function holeOf(blob){ if(!blob)return null; const u=URL.createObjectURL(blob); const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}); URL.revokeObjectURL(u); if(!im)return null;
-  const W=270,H=480,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
-  let best=[0,-1],st=-1; for(let r=0;r<=H;r++){let n=0;if(r<H)for(let q=0;q<W;q++)if(d[(r*W+q)*4+3]<40)n++; if(r<H&&n>W*0.9){if(st<0)st=r}else if(st>=0){if(r-1-st>best[1]-best[0])best=[st,r-1];st=-1}}
-  if(best[1]-best[0]<40)return null; const k=1920/H; const y=Math.floor(best[0]*k)-3, h=Math.ceil((best[1]+1)*k)+3-y; return {y,h} }
-async function applyHole(blob){ const hl=await holeOf(blob); if(!hl)return null; $('fVy').value=hl.y;$('fVh').value=hl.h;$('fFit').value='cover'; return hl }
-function editorFrame(){ return {video:{y:+$('fVy').value||0,h:+$('fVh').value||608,fit:$('fFit').value,zoom:(+$('fZ').value||100)/100},src:{tpl:$('fTpl').value,y:+$('fSy').value||0,size:+$('fSs').value||30,color:$('fSc').value||'#cccccc'}} }
-$('fPreset').addEventListener('change',()=>{setDirty(true);const p=PRESET[$('fPreset').value];$('fVy').value=p.video.y;$('fVh').value=p.video.h;$('fFit').value=p.video.fit;$('fZ').value=100;$('fZv').textContent='100%';$('fTpl').value=p.src.tpl;$('fSy').value=p.src.y;$('fSs').value=p.src.size;$('fSc').value=p.src.color;drawPrev(true)});
-['fName','fWho','fVy','fVh','fFit','fZ','fTpl','fSy','fSs','fSc'].forEach(k=>$(k).addEventListener('input',()=>{setDirty(true);$('fZv').textContent=$('fZ').value+'%';syncQuickBar(editorFrame());drawPrev(true)}));
-$('fImg').addEventListener('change',async e=>{setEditBlob(e.target.files[0]||null);setDirty(true);const hl=await applyHole(editBlob);if(hl)fmsg(`영상 영역 자동 맞춤 (${hl.y}px, 높이 ${hl.h}px).`);drawPrev(true)});
-function newFrame(){setEditBlob(null);$('fImg').value='';$('fName').value='';$('fWho').value='';$('fDel').disabled=true;$('fSave').dataset.new='1';setDirty(true);drawPrev(true);fmsg('틀 이름과 이미지를 선택한 뒤 ‘이 틀 저장’을 누르세요.')}
-$('fNew').addEventListener('click',newFrame);
-$('fSave').addEventListener('click',async()=>{
-  const isNew=$('fSave').dataset.new==='1'||!cur.id;
-  const name=$('fName').value.trim(); if(!name) return fmsg('틀 이름을 입력하세요.',true);
-  if(!isNew&&!cur.blob&&cur.file) await frameImg(cur);
-  let blob=editBlob||(isNew?null:cur.blob); if(!blob) return fmsg('틀 이미지를 선택하세요.',true);
-  const f={id:isNew?'f'+Date.now():cur.id,name,who:$('fWho').value.trim(),blob,holeDone:true,...editorFrame()};
-  try{ idb=idb||await idbOpen(); await idbPut(f); delete $('fSave').dataset.new; imgCache.delete(f.id); thumbUrlCache.delete(f.id); setEditBlob(null); await loadFrames(f.id); fmsg('저장됨: '+name); if(clips.length){redrawThumbs();if(cur.video.fit==='cover'&&clips.some(c=>!c.scenes))reframeAll()} }catch(e){ fmsg('저장 실패: '+(e?.message||e),true) }
-});
-$('fDel').addEventListener('click',async()=>{ if(!cur.id)return; const wasEdited=cur.edited;
-  if($('fDel').dataset.sure!=='1'){$('fDel').dataset.sure='1';$('fDel').textContent=wasEdited?'한 번 더 누르면 되돌아가요':'한 번 더 누르면 지워져요';setTimeout(()=>{$('fDel').dataset.sure='';$('fDel').textContent=$('fDel').dataset.label||'이 틀 지우기'},3000);return}
-  const id=cur.id; await idbDel(id); imgCache.delete(id); thumbUrlCache.delete(id); $('fDel').dataset.sure=''; store.set('sf_frame',wasEdited?id:''); await loadFrames(wasEdited?id:undefined); fmsg(wasEdited?'기본값으로 복구했습니다.':'삭제했습니다.') });
-$('frameSel').addEventListener('change',()=>{selectFrame();redrawThumbs();if(cur.video.fit==='cover'&&clips.some(c=>!c.scenes))reframeAll()});
-$('fed').addEventListener('toggle',()=>drawPrev($('fed').open));
+    /* ---------- 출처 ---------- */
+    const today = () => { const d = new Date(); return String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') };
+    function loadHistory(key, dlId, defaults) {
+      let arr = []; try { arr = JSON.parse(store.get(key) || '[]') } catch (e) { }
+      const set = new Set([...arr, ...defaults]);
+      $(dlId).innerHTML = [...set].slice(0, 12).map(x => `<option value="${x.replace(/"/g, '&quot;')}">`).join('');
+    }
+    function pushHistory(key, val, dlId, defaults) {
+      val = (val || '').trim(); if (!val) return;
+      let arr = []; try { arr = JSON.parse(store.get(key) || '[]') } catch (e) { }
+      arr = [val, ...arr.filter(x => x !== val)].slice(0, 10);
+      store.set(key, JSON.stringify(arr));
+      loadHistory(key, dlId, defaults);
+    }
+    const DEF_PROG = ['장윤선의 취재편의점', '김어준의 겸손은힘들다 뉴스공장', '매불쇼', '최고위원회의', '국회 기자회견'];
+    const DEF_CHAN = ['취재편의점', '겸손은힘들다 뉴스공장', '매불쇼', '더불어민주당', '유용한김용', '총명김민석'];
+    loadHistory('sf_hist_prog', 'progList', DEF_PROG);
+    loadHistory('sf_hist_chan', 'chanList', DEF_CHAN);
 
-/* ---------- 출처 ---------- */
-const today=()=>{const d=new Date();return String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
-function loadHistory(key,dlId,defaults){
-  let arr=[]; try{arr=JSON.parse(store.get(key)||'[]')}catch(e){}
-  const set=new Set([...arr,...defaults]);
-  $(dlId).innerHTML=[...set].slice(0,12).map(x=>`<option value="${x.replace(/"/g,'&quot;')}">`).join('');
-}
-function pushHistory(key,val,dlId,defaults){
-  val=(val||'').trim(); if(!val)return;
-  let arr=[]; try{arr=JSON.parse(store.get(key)||'[]')}catch(e){}
-  arr=[val,...arr.filter(x=>x!==val)].slice(0,10);
-  store.set(key,JSON.stringify(arr));
-  loadHistory(key,dlId,defaults);
-}
-const DEF_PROG=['장윤선의 취재편의점','김어준의 겸손은힘들다 뉴스공장','매불쇼','최고위원회의','국회 기자회견'];
-const DEF_CHAN=['취재편의점','겸손은힘들다 뉴스공장','매불쇼','더불어민주당','유용한김용','총명김민석'];
-loadHistory('sf_hist_prog','progList',DEF_PROG);
-loadHistory('sf_hist_chan','chanList',DEF_CHAN);
+    ['sDate', 'sProg', 'sChan'].forEach(k => { const v = store.get('sf_' + k); if (v && k !== 'sDate') $(k).value = v; $(k).addEventListener('input', () => { store.set('sf_' + k, $(k).value); updSrc(); drawPrev($('fed').open); if (clips.length) redrawThumbs() }) });
+    $('sProg').addEventListener('change', () => pushHistory('sf_hist_prog', $('sProg').value, 'progList', DEF_PROG));
+    $('sChan').addEventListener('change', () => pushHistory('sf_hist_chan', $('sChan').value, 'chanList', DEF_CHAN));
+    $('sDate').value = today();
+    $('sToday').addEventListener('click', () => { $('sDate').value = today(); updSrc(); drawPrev($('fed').open); if (clips.length) redrawThumbs() });
+    const srcText = f => (f || cur).src.tpl.replaceAll('{날짜}', $('sDate').value.trim()).replaceAll('{방송}', $('sProg').value.trim()).replaceAll('{채널}', $('sChan').value.trim());
+    function updSrc() { $('srcPrev').innerHTML = '출처: <b>' + srcText().replace(/[<>&]/g, '').replace(/\n/g, ' / ') + '</b>'; }
 
-['sDate','sProg','sChan'].forEach(k=>{const v=store.get('sf_'+k); if(v&&k!=='sDate')$(k).value=v; $(k).addEventListener('input',()=>{store.set('sf_'+k,$(k).value);updSrc();drawPrev($('fed').open);if(clips.length)redrawThumbs()})});
-$('sProg').addEventListener('change',()=>pushHistory('sf_hist_prog',$('sProg').value,'progList',DEF_PROG));
-$('sChan').addEventListener('change',()=>pushHistory('sf_hist_chan',$('sChan').value,'chanList',DEF_CHAN));
-$('sDate').value=today();
-$('sToday').addEventListener('click',()=>{$('sDate').value=today();updSrc();drawPrev($('fed').open);if(clips.length)redrawThumbs()});
-const srcText=f=>(f||cur).src.tpl.replaceAll('{날짜}',$('sDate').value.trim()).replaceAll('{방송}',$('sProg').value.trim()).replaceAll('{채널}',$('sChan').value.trim());
-function updSrc(){ $('srcPrev').innerHTML='출처: <b>'+srcText().replace(/[<>&]/g,'').replace(/\n/g,' / ')+'</b>'; }
+    /* ---------- 합성 ---------- */
+    /* 출처가 길면: 글자 줄이기 → 그래도 길면 띄어쓰기에서 두 줄로 */
+    const SRC_MAXW = 1000;
+    const srcFont = (size, S) => `${size * S}px "GmarketSansLight","Noto Sans KR",sans-serif`;
+    function fitSrc(ctx, t, base, S) {
+      const wOf = (ls, size) => { ctx.font = srcFont(size, S); return Math.max(...ls.map(l => ctx.measureText(l).width)) / S };
+      let lines = t.split('\n'); let w = wOf(lines, base);
+      if (w <= SRC_MAXW) return { lines, size: base };
+      if (base * SRC_MAXW / w >= base * 0.75) return { lines, size: Math.floor(base * SRC_MAXW / w) };
+      lines = lines.flatMap(l => {
+        if (wOf([l], base) <= SRC_MAXW) return [l];
+        const mid = l.length / 2; let best = -1;
+        for (let i = 0; i < l.length; i++) if (l[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+        if (best < 0) best = Math.round(mid);
+        return [l.slice(0, best).trim(), l.slice(best).trim()];
+      });
+      w = wOf(lines, base);
+      return { lines, size: w <= SRC_MAXW ? base : Math.max(16, Math.floor(base * SRC_MAXW / w)) };
+    }
+    function compose(ctx, img, f, video, scale, crop) {
+      const S = scale; ctx.clearRect(0, 0, 1080 * S, 1920 * S);
+      ctx.fillStyle = img ? '#000' : '#111'; ctx.fillRect(0, 0, 1080 * S, 1920 * S);
+      const { y, h, fit } = f.video;
+      const vw = video && (video.videoWidth || video.displayWidth), vh = video && (video.videoHeight || video.displayHeight);
+      if (vw) {
+        const full = fit === 'cover' && (!crop || crop.mode !== 'all'), z = Math.max(1, f.video.zoom || 1);
+        if (fit === 'cover' && !full) {
+          const bs = Math.max(1080 / vw, h / vh), bw = 1080 / bs, bh = h / bs; ctx.save(); ctx.beginPath(); ctx.rect(0, y * S, 1080 * S, h * S); ctx.clip();
+          ctx.filter = `blur(${Math.round(24 * S)}px) brightness(0.6)`; ctx.drawImage(video, (vw - bw) / 2, (vh - bh) / 2, bw, bh, -20 * S, (y - 20) * S, 1120 * S, (h + 40) * S); ctx.restore();
+        }
+        const sc = (full ? Math.max(1080 / vw, h / vh) : Math.min(1080 / vw, h / vh)) * z;
+        const dw = Math.min(1080, vw * sc), dh = Math.min(h, vh * sc), sw = dw / sc, sh = dh / sc;
+        const cx = ((full ? (crop?.cx ?? 0.5) : 0.5) + (f.video.dx || 0)) * vw, cy = (0.5 + (f.video.dy || 0)) * vh;
+        const sx = Math.min(Math.max(0, cx - sw / 2), vw - sw), sy = Math.min(Math.max(0, cy - sh / 2), vh - sh);
+        ctx.drawImage(video, sx, sy, sw, sh, (1080 - dw) / 2 * S, (y + (h - dh) / 2) * S, dw * S, dh * S);
+      }
+      if (img) ctx.drawImage(img, 0, 0, 1080 * S, 1920 * S);
+      const t = srcText(f); if (t.trim()) {
+        const { lines: ls, size } = fitSrc(ctx, t, f.src.size, S), gap = size * 1.3;
+        ctx.fillStyle = f.src.color; ctx.font = srcFont(size, S); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        let y0 = f.src.y - (ls.length - 1) / 2 * gap; // 화면 밖으로 안 나가게
+        y0 = Math.max(size * 0.7, Math.min(1920 - size * 0.7 - (ls.length - 1) * gap, y0));
+        ls.forEach((l, i) => ctx.fillText(l, 540 * S, (y0 + i * gap) * S));
+      }
+    }
+    async function drawPrev(fromEditor) {
+      const isNew = fromEditor && ($('fSave').dataset.new === '1' || !cur.id);
+      const f = fromEditor ? { ...cur, ...editorFrame() } : cur; const cv = $('fPrev');
+      let img = null;
+      if (fromEditor && editBlobUrl) { img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = editBlobUrl }) }
+      else if (!isNew) img = await frameImg(cur);
+      compose(cv.getContext('2d'), img, f, $('v').src ? $('v') : null, 540 / 1080, null);
+    }
+    $('v').addEventListener('seeked', () => drawPrev($('fed').open));
+    $('v').addEventListener('loadeddata', () => { if ($('v').currentTime === 0 && $('v').duration > 0.5) $('v').currentTime = Math.min(1, $('v').duration * 0.1); else drawPrev() });
 
-/* ---------- 합성 ---------- */
-function compose(ctx,img,f,video,scale,crop){
-  const S=scale; ctx.clearRect(0,0,1080*S,1920*S);
-  ctx.fillStyle=img?'#000':'#111';ctx.fillRect(0,0,1080*S,1920*S);
-  const {y,h,fit}=f.video;
-  const vw=video&&(video.videoWidth||video.displayWidth), vh=video&&(video.videoHeight||video.displayHeight);
-  if(vw){
-    const full=fit==='cover'&&(!crop||crop.mode!=='all'), z=Math.max(1,f.video.zoom||1);
-    if(fit==='cover'&&!full){
-      const bs=Math.max(1080/vw,h/vh), bw=1080/bs, bh=h/bs; ctx.save(); ctx.beginPath(); ctx.rect(0,y*S,1080*S,h*S); ctx.clip();
-      ctx.filter=`blur(${Math.round(24*S)}px) brightness(0.6)`; ctx.drawImage(video,(vw-bw)/2,(vh-bh)/2,bw,bh,-20*S,(y-20)*S,1120*S,(h+40)*S); ctx.restore(); }
-    const sc=(full?Math.max(1080/vw,h/vh):Math.min(1080/vw,h/vh))*z;
-    const dw=Math.min(1080,vw*sc), dh=Math.min(h,vh*sc), sw=dw/sc, sh=dh/sc;
-    const cx=(full?(crop?.cx??0.5):0.5)*vw;
-    const sx=Math.min(Math.max(0,cx-sw/2),vw-sw), sy=(vh-sh)/2;
-    ctx.drawImage(video,sx,sy,sw,sh,(1080-dw)/2*S,(y+(h-dh)/2)*S,dw*S,dh*S);
-  }
-  if(img) ctx.drawImage(img,0,0,1080*S,1920*S);
-  const t=srcText(f); if(t.trim()){ const ls=t.split('\n'), size=f.src.size, gap=size*1.3;
-    ctx.fillStyle=f.src.color; ctx.font=`${size*S}px "GmarketSansLight","Noto Sans KR",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ls.forEach((l,i)=>ctx.fillText(l,540*S,(f.src.y+(i-(ls.length-1)/2)*gap)*S)); }
-}
-async function drawPrev(fromEditor){
-  const isNew=fromEditor&&($('fSave').dataset.new==='1'||!cur.id);
-  const f=fromEditor?{...cur,...editorFrame()}:cur; const cv=$('fPrev');
-  let img=null;
-  if(fromEditor&&editBlobUrl){img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=editBlobUrl})}
-  else if(!isNew) img=await frameImg(cur);
-  compose(cv.getContext('2d'),img,f,$('v').src?$('v'):null,540/1080,null);
-}
-$('v').addEventListener('seeked',()=>drawPrev($('fed').open));
-$('v').addEventListener('loadeddata',()=>{if($('v').currentTime===0&&$('v').duration>0.5)$('v').currentTime=Math.min(1,$('v').duration*0.1);else drawPrev()});
+    /* ---------- 영상 넣기 ---------- */
+    function take(f) {
+      if (!f || !(f.type.startsWith('video') || /\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name))) return msg('영상 파일만 넣을 수 있습니다.', true);
+      file = f; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f);
+      $('v').src = url; $('v').hidden = false; $('rv').src = url; $('tv').src = url; $('av').src = url; lines = null; clips = []; demux = null; clearFace();['asr', 'ai', 'frame'].forEach(k => step(k, '', '')); prog(0);
+      $('drop').classList.add('loaded');
+      $('drop').innerHTML = `<span><b>${f.name.replace(/[<>&]/g, '')}</b> · ${(f.size / 1e6).toFixed(1)} MB</span><span class="drop-change">파일 변경</span>`;
+      let back = ''; try {
+        const st = JSON.parse(store.get('sf_last') || 'null'); if (st && st.key === fkey()) {
+          lines = st.lines || null; clips = st.clips || [];
+          if (lines) { step('asr', 'done', '이전 대본'); showScript() } if (clips.length) step('ai', 'done', clips.length + '개');
+          back = lines ? (clips.length ? ' (이전 대본과 후보 ' + clips.length + '개를 불러왔습니다)' : ' (이전에 받아쓴 대본을 불러왔습니다)') : ''
+        }
+      } catch (e) { }
+      if (!lines) $('scriptBox').hidden = true;
+      $('v').addEventListener('loadedmetadata', () => drawClips(), { once: true });
+      msg((cur && cur.id ? '틀과 출처를 확인하고 ‘쇼츠 뽑기’를 누르세요.' : '먼저 틀을 선택하세요.') + back); refresh();
+      canSave().then(ok => { if (!ok) msg('이 브라우저는 영상 저장을 지원하지 않습니다. 크롬이나 엣지를 사용해 주세요.', true) });
+    }
+    const fkey = () => file ? file.name + '|' + file.size : '';
+    function saveState() { if (!file) return; try { store.set('sf_last', JSON.stringify({ key: fkey(), lines, clips: clips.map(({ _t, ...c }) => c) })) } catch (e) { } }
+    async function canSave() { return (await fastOK()) || !!pickMime() }
+    function showScript() { if (!lines) return; $('scriptBox').hidden = false; $('scriptText').textContent = lines.map(l => `[${fmt(l.s)}] ${l.t}`).join('\n') }
+    $('copyScript').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('scriptText').textContent); $('scriptMsg').textContent = '복사됨' } catch (e) { $('scriptMsg').textContent = '직접 선택해 복사해 주세요.' } });
+    addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = '' } });
+    $('file').addEventListener('change', e => take(e.target.files[0]));
+    const dr = $('drop'); dr.addEventListener('dragover', e => { e.preventDefault(); dr.classList.add('on') }); dr.addEventListener('dragleave', () => dr.classList.remove('on'));
+    dr.addEventListener('drop', e => { e.preventDefault(); dr.classList.remove('on'); take(e.dataTransfer.files[0]) });
 
-/* ---------- 영상 넣기 ---------- */
-function take(f){ if(!f||!(f.type.startsWith('video')||/\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name))) return msg('영상 파일만 넣을 수 있습니다.',true);
-  file=f; if(url) URL.revokeObjectURL(url); url=URL.createObjectURL(f);
-  $('v').src=url; $('v').hidden=false; $('rv').src=url; $('tv').src=url; $('av').src=url; lines=null; clips=[]; demux=null; clearFace(); ['asr','ai','frame'].forEach(k=>step(k,'','')); prog(0);
-  $('drop').classList.add('loaded');
-  $('drop').innerHTML=`<span><b>${f.name.replace(/[<>&]/g,'')}</b> · ${(f.size/1e6).toFixed(1)} MB</span><span class="drop-change">파일 변경</span>`;
-  let back='';try{const st=JSON.parse(store.get('sf_last')||'null');if(st&&st.key===fkey()){lines=st.lines||null;clips=st.clips||[];
-    if(lines){step('asr','done','이전 대본');showScript()} if(clips.length)step('ai','done',clips.length+'개');
-    back=lines?(clips.length?' (이전 대본과 후보 '+clips.length+'개를 불러왔습니다)':' (이전에 받아쓴 대본을 불러왔습니다)'):''}}catch(e){}
-  if(!lines)$('scriptBox').hidden=true;
-  $('v').addEventListener('loadedmetadata',()=>drawClips(),{once:true});
-  msg((cur&&cur.id?'틀과 출처를 확인하고 ‘쇼츠 뽑기’를 누르세요.':'먼저 틀을 선택하세요.')+back); refresh();
-  canSave().then(ok=>{if(!ok)msg('이 브라우저는 영상 저장을 지원하지 않습니다. 크롬이나 엣지를 사용해 주세요.',true)}); }
-const fkey=()=>file?file.name+'|'+file.size:'';
-function saveState(){if(!file)return;try{store.set('sf_last',JSON.stringify({key:fkey(),lines,clips:clips.map(({_t,...c})=>c)}))}catch(e){}}
-async function canSave(){return (await fastOK())||!!pickMime()}
-function showScript(){if(!lines)return;$('scriptBox').hidden=false;$('scriptText').textContent=lines.map(l=>`[${fmt(l.s)}] ${l.t}`).join('\n')}
-$('copyScript').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('scriptText').textContent);$('scriptMsg').textContent='복사됨'}catch(e){$('scriptMsg').textContent='직접 선택해 복사해 주세요.'}});
-addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
-$('file').addEventListener('change',e=>take(e.target.files[0]));
-const dr=$('drop'); dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('on')}); dr.addEventListener('dragleave',()=>dr.classList.remove('on'));
-dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('on');take(e.dataTransfer.files[0])});
+    /* ---------- AI 설정 ---------- */
+    $('aiMode').value = store.get('sf_ai') || 'paste';
+    function aiUI() {
+      const m = $('aiMode').value;
+      $('keyBox').hidden = m === 'paste';
+      $('aiKey').value = store.get('sf_key_' + m) || '';
+      store.set('sf_ai', m);
+      document.querySelectorAll('#aiTabs .utab').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+    }
+    $('aiMode').addEventListener('change', aiUI);
+    $('aiTabs').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; $('aiMode').value = b.dataset.m; aiUI() });
+    $('aiKey').addEventListener('change', () => store.set('sf_key_' + $('aiMode').value, $('aiKey').value.trim()));
+    ['cnt', 'pad', 'multi'].forEach(k => { const v = store.get('sf_' + k); if (v) $(k).value = v; $(k).addEventListener('change', () => { store.set('sf_' + k, $(k).value); if (k === 'pad' && clips.length) { drawClips(); if (cur.video.fit === 'cover') reframeAll(true) } }) });
+    $('who').addEventListener('change', () => { if (cur?.id) store.set('sf_who_' + cur.id, $('who').value) });
 
-/* ---------- AI 설정 ---------- */
-$('aiMode').value=store.get('sf_ai')||'paste';
-function aiUI(){
-  const m=$('aiMode').value;
-  $('keyBox').hidden=m==='paste';
-  $('aiKey').value=store.get('sf_key_'+m)||'';
-  store.set('sf_ai',m);
-  document.querySelectorAll('#aiTabs .utab').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-}
-$('aiMode').addEventListener('change',aiUI);
-$('aiTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;$('aiMode').value=b.dataset.m;aiUI()});
-$('aiKey').addEventListener('change',()=>store.set('sf_key_'+$('aiMode').value,$('aiKey').value.trim()));
-['cnt','pad','multi'].forEach(k=>{const v=store.get('sf_'+k);if(v)$(k).value=v;$(k).addEventListener('change',()=>{store.set('sf_'+k,$(k).value);if(k==='pad'&&clips.length){drawClips();if(cur.video.fit==='cover')reframeAll(true)}})});
-$('who').addEventListener('change',()=>{if(cur?.id)store.set('sf_who_'+cur.id,$('who').value)});
-
-/* ---------- 받아쓰기 ---------- */
-const WORKER=`let asr=null;
+    /* ---------- 받아쓰기 ---------- */
+    const WORKER = `let asr=null;
 self.onmessage=async(e)=>{const m=e.data;try{
  if(m.type==='init'){const tf=await import('${TF}'); tf.env.allowLocalModels=false; tf.env.backends.onnx.wasm.numThreads=1;
   asr=await tf.pipeline('automatic-speech-recognition','onnx-community/whisper-base',{device:'wasm',dtype:{encoder_model:'q8',decoder_model_merged:'q8'}});
@@ -671,66 +1695,85 @@ self.onmessage=async(e)=>{const m=e.data;try{
  }else if(m.type==='run'){const r=await asr(m.pcm,{language:'korean',task:'transcribe',return_timestamps:true});
   postMessage({type:'done',id:m.id,chunks:r.chunks&&r.chunks.length?r.chunks:[{timestamp:[0,30],text:r.text}]});}
 }catch(err){postMessage({type:'error',id:m.id,message:String(err&&err.message||err)})}};`;
-function newWorker(wurl){return new Promise((res,rej)=>{const w=new Worker(wurl,{type:'module'});
-  w.onmessage=e=>{if(e.data.type==='ready')res(w);else if(e.data.type==='error')rej(new Error('받아쓰기 엔진 준비 실패: '+e.data.message))};
-  w.onerror=e=>rej(new Error('받아쓰기 엔진 준비 실패: '+(e.message||'네트워크를 확인해 주세요')));w.postMessage({type:'init'})})}
-async function transcribe(){
-  let had=false;try{had=(await (await caches.open('transformers-cache')).keys()).some(r=>r.url.includes('whisper-base'))}catch(e){}
-  step('asr','run',had?'엔진 준비':'엔진 다운로드');
-  msg('오디오를 추출하는 중입니다…');
-  let pcm=null;
-  try{pcm=await audio16k(p=>step('asr','run','오디오 '+Math.round(p*100)+'%'))}catch(e){if(stopReq)throw e;console.warn('나눠 읽기 실패, 통째로 읽기',e)}
-  if(!pcm){ const ab=await file.arrayBuffer();
-    const ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
-    let au; try{au=await ac.decodeAudioData(ab)}catch(e){throw new Error('영상의 오디오를 읽지 못했습니다.')} ac.close();
-    const chs=au.numberOfChannels;pcm=new Float32Array(au.length);
-    for(let c=0;c<chs;c++){const d=au.getChannelData(c);for(let i=0;i<au.length;i++)pcm[i]+=d[i]/chs} }
-  if(stopReq)throw new Error('중단됨');
-  const n=pcm.length;
-  const mem=navigator.deviceMemory||8, W=Math.max(1,Math.min(mem>=8?4:mem>=4?2:1,Math.floor((navigator.hardwareConcurrency||4)/2)));
-  const wurl=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}));
-  msg(had?'음성 인식 엔진을 불러오는 중입니다…':'음성 인식 엔진을 처음 받는 중입니다 (약 80MB)…');
-  const workers=[];const SEG=30*16000,total=Math.ceil(n/SEG),out=[];let next=0,done=0;const t0=performance.now();let iv=0;
-  try{
-  workers.push(await newWorker(wurl)); for(const w of await Promise.allSettled(Array.from({length:W-1},()=>newWorker(wurl))))if(w.status==='fulfilled')workers.push(w.value);
-  if(stopReq)throw new Error('중단됨');
-  msg(`음성을 텍스트로 변환하는 중입니다 (작업자 ${workers.length}개)…`);
-  await new Promise((res,rej)=>{ iv=setInterval(()=>{if(stopReq)rej(new Error('중단됨'))},300);
-    const feed=w=>{if(next>=total)return;const id=next++,s=id*SEG;
-      w.onmessage=e=>{const m=e.data;if(m.type==='error')return rej(new Error('받아쓰기 오류: '+m.message));
-        const off=id*30;for(const c of m.chunks){const a=(c.timestamp?.[0]??0)+off,b=(c.timestamp?.[1]??(a-off+5))+off,t=(c.text||'').trim();if(t)out.push({s:a,e:Math.min(b,off+30),t})}
-        done++;prog(done/total*0.8);const el=(performance.now()-t0)/1000;step('asr','run',`${done}/${total} · 약 ${Math.ceil(el/done*(total-done)/60)}분 남음`);
-        if(done===total)res();else feed(w)};
-      w.postMessage({type:'run',id,pcm:pcm.slice(s,Math.min(n,s+SEG))})};
-    workers.forEach(feed)});
-  }finally{clearInterval(iv);workers.forEach(w=>w.terminate());URL.revokeObjectURL(wurl)}
-  out.sort((a,b)=>a.s-b.s); step('asr','done',`${out.length}줄`);
-  return out;
-}
+    function newWorker(wurl) {
+      return new Promise((res, rej) => {
+        const w = new Worker(wurl, { type: 'module' });
+        w.onmessage = e => { if (e.data.type === 'ready') res(w); else if (e.data.type === 'error') rej(new Error('받아쓰기 엔진 준비 실패: ' + e.data.message)) };
+        w.onerror = e => rej(new Error('받아쓰기 엔진 준비 실패: ' + (e.message || '네트워크를 확인해 주세요'))); w.postMessage({ type: 'init' })
+      })
+    }
+    async function transcribe() {
+      let had = false; try { had = (await (await caches.open('transformers-cache')).keys()).some(r => r.url.includes('whisper-base')) } catch (e) { }
+      step('asr', 'run', had ? '엔진 준비' : '엔진 다운로드');
+      msg('오디오를 추출하는 중입니다…');
+      let pcm = null;
+      try { pcm = await audio16k(p => step('asr', 'run', '오디오 ' + Math.round(p * 100) + '%')) } catch (e) { if (stopReq) throw e; console.warn('나눠 읽기 실패, 통째로 읽기', e) }
+      if (!pcm) {
+        const ab = await file.arrayBuffer();
+        const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        let au; try { au = await ac.decodeAudioData(ab) } catch (e) { throw new Error('영상의 오디오를 읽지 못했습니다.') } ac.close();
+        const chs = au.numberOfChannels; pcm = new Float32Array(au.length);
+        for (let c = 0; c < chs; c++) { const d = au.getChannelData(c); for (let i = 0; i < au.length; i++)pcm[i] += d[i] / chs }
+      }
+      if (stopReq) throw new Error('중단됨');
+      const n = pcm.length;
+      const mem = navigator.deviceMemory || 8, W = Math.max(1, Math.min(mem >= 8 ? 4 : mem >= 4 ? 2 : 1, Math.floor((navigator.hardwareConcurrency || 4) / 2)));
+      const wurl = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }));
+      msg(had ? '음성 인식 엔진을 불러오는 중입니다…' : '음성 인식 엔진을 처음 받는 중입니다 (약 80MB)…');
+      const workers = []; const SEG = 30 * 16000, total = Math.ceil(n / SEG), out = []; let next = 0, done = 0; const t0 = performance.now(); let iv = 0;
+      try {
+        workers.push(await newWorker(wurl)); for (const w of await Promise.allSettled(Array.from({ length: W - 1 }, () => newWorker(wurl)))) if (w.status === 'fulfilled') workers.push(w.value);
+        if (stopReq) throw new Error('중단됨');
+        msg(`음성을 텍스트로 변환하는 중입니다 (작업자 ${workers.length}개)…`);
+        await new Promise((res, rej) => {
+          iv = setInterval(() => { if (stopReq) rej(new Error('중단됨')) }, 300);
+          const feed = w => {
+            if (next >= total) return; const id = next++, s = id * SEG;
+            w.onmessage = e => {
+              const m = e.data; if (m.type === 'error') return rej(new Error('받아쓰기 오류: ' + m.message));
+              const off = id * 30; for (const c of m.chunks) { const a = (c.timestamp?.[0] ?? 0) + off, b = (c.timestamp?.[1] ?? (a - off + 5)) + off, t = (c.text || '').trim(); if (t) out.push({ s: a, e: Math.min(b, off + 30), t }) }
+              done++; prog(done / total * 0.8); const el = (performance.now() - t0) / 1000; step('asr', 'run', `${done}/${total} · 약 ${Math.ceil(el / done * (total - done) / 60)}분 남음`);
+              if (done === total) res(); else feed(w)
+            };
+            w.postMessage({ type: 'run', id, pcm: pcm.slice(s, Math.min(n, s + SEG)) })
+          };
+          workers.forEach(feed)
+        });
+      } finally { clearInterval(iv); workers.forEach(w => w.terminate()); URL.revokeObjectURL(wurl) }
+      out.sort((a, b) => a.s - b.s); step('asr', 'done', `${out.length}줄`);
+      return out;
+    }
 
-async function audio16k(onp){
-  const D=await getDemux(); if(!D.au)throw new Error('오디오 트랙 없음');
-  const as=D.au.samples,sr=D.acfg.sampleRate,pt=x=>(x.cts-D.au.mt)/D.au.ts,last=as[as.length-1];
-  const n=Math.ceil((pt(last)+last.duration/D.au.ts)*16000),out=new Float32Array(n),r=sr/16000;let err=null;
-  const dec=new AudioDecoder({output:d=>{const st=d.timestamp/1e6,m=d.numberOfFrames,ch=d.numberOfChannels,mix=new Float32Array(m),tmp=new Float32Array(m);
-      for(let c=0;c<ch;c++){d.copyTo(tmp,{planeIndex:c,format:'f32-planar'});for(let j=0;j<m;j++)mix[j]+=tmp[j]/ch}d.close();
-      const j0=Math.max(0,Math.ceil(st*16000)),j1=Math.min(n,Math.floor((st+m/sr)*16000));
-      for(let j=j0;j<j1;j++){const c0=(j/16000-st)*sr,a=Math.max(0,Math.floor(c0-r/2)),b=Math.min(m,Math.ceil(c0+r/2));let s=0;for(let k=a;k<b;k++)s+=mix[k];out[j]=b>a?s/(b-a):0}},
-    error:e=>err=e});
-  dec.configure(D.acfg);
-  for(let i=0;i<as.length;i+=800){ if(stopReq){dec.close();throw new Error('중단됨')} if(err)throw err;
-    const part=as.slice(i,i+800),sp=await readSpan(part);
-    for(const x of part)dec.decode(new EncodedAudioChunk({type:'key',timestamp:Math.round(pt(x)*1e6),duration:Math.round(x.duration/D.au.ts*1e6),data:sp.buf.subarray(x.offset-sp.base,x.offset-sp.base+x.size)}));
-    await dec.flush(); onp(i/as.length) }
-  dec.close(); if(err)throw err; return out }
+    async function audio16k(onp) {
+      const D = await getDemux(); if (!D.au) throw new Error('오디오 트랙 없음');
+      const as = D.au.samples, sr = D.acfg.sampleRate, pt = x => (x.cts - D.au.mt) / D.au.ts, last = as[as.length - 1];
+      const n = Math.ceil((pt(last) + last.duration / D.au.ts) * 16000), out = new Float32Array(n), r = sr / 16000; let err = null;
+      const dec = new AudioDecoder({
+        output: d => {
+          const st = d.timestamp / 1e6, m = d.numberOfFrames, ch = d.numberOfChannels, mix = new Float32Array(m), tmp = new Float32Array(m);
+          for (let c = 0; c < ch; c++) { d.copyTo(tmp, { planeIndex: c, format: 'f32-planar' }); for (let j = 0; j < m; j++)mix[j] += tmp[j] / ch } d.close();
+          const j0 = Math.max(0, Math.ceil(st * 16000)), j1 = Math.min(n, Math.floor((st + m / sr) * 16000));
+          for (let j = j0; j < j1; j++) { const c0 = (j / 16000 - st) * sr, a = Math.max(0, Math.floor(c0 - r / 2)), b = Math.min(m, Math.ceil(c0 + r / 2)); let s = 0; for (let k = a; k < b; k++)s += mix[k]; out[j] = b > a ? s / (b - a) : 0 }
+        },
+        error: e => err = e
+      });
+      dec.configure(D.acfg);
+      for (let i = 0; i < as.length; i += 800) {
+        if (stopReq) { dec.close(); throw new Error('중단됨') } if (err) throw err;
+        const part = as.slice(i, i + 800), sp = await readSpan(part);
+        for (const x of part) dec.decode(new EncodedAudioChunk({ type: 'key', timestamp: Math.round(pt(x) * 1e6), duration: Math.round(x.duration / D.au.ts * 1e6), data: sp.buf.subarray(x.offset - sp.base, x.offset - sp.base + x.size) }));
+        await dec.flush(); onp(i / as.length)
+      }
+      dec.close(); if (err) throw err; return out
+    }
 
-/* ---------- AI 정무 판단 ---------- */
-let cutFrom=null;
-function buildPrompt(){
-  const who=$('who').value.trim()||'출연자',cnt=Math.max(1,Math.min(12,+$('cnt').value||6));
-  let text=lines.map(l=>`[${l.s.toFixed(1)}] ${l.t}`).join('\n'); cutFrom=null;
-  if(text.length>180000){text=text.slice(0,180000);const lastS=+(text.match(/\[(\d+(?:\.\d+)?)\][^\[]*$/)||[0,0])[1];cutFrom=lastS}
-  return `당신은 더불어민주당 계열 정치인 "${who}"의 홍보를 맡은 정무 참모이자 쇼츠 편집자입니다.
+    /* ---------- AI 정무 판단 ---------- */
+    let cutFrom = null;
+    function buildPrompt() {
+      const who = $('who').value.trim() || '출연자', cnt = Math.max(1, Math.min(12, +$('cnt').value || 6));
+      let text = lines.map(l => `[${l.s.toFixed(1)}] ${l.t}`).join('\n'); cutFrom = null;
+      if (text.length > 180000) { text = text.slice(0, 180000); const lastS = +(text.match(/\[(\d+(?:\.\d+)?)\][^\[]*$/) || [0, 0])[1]; cutFrom = lastS }
+      return `당신은 더불어민주당 계열 정치인 "${who}"의 홍보를 맡은 정무 참모이자 쇼츠 편집자입니다.
 아래는 긴 방송 영상을 자동으로 받아쓴 글입니다. 각 줄 앞 [숫자]는 그 줄이 시작하는 초입니다. 자동 받아쓰기라 사람 이름과 낱말이 틀린 곳이 있습니다. 여러 사람(진행자, 다른 출연자)의 말이 섞여 있습니다.
 
 할 일: 유튜브 쇼츠로 뽑을 대목을 ${cnt}개 고르세요.
@@ -756,118 +1799,152 @@ JSON 배열만 답하세요. 설명이나 다른 말은 쓰지 마세요.
 
 받아쓴 글:
 ${text}`;
-}
-const toSec=v=>{if(typeof v==='number')return v;const t=String(v??'').trim().replace(/초$/,'');if(/^\d+(\.\d+)?$/.test(t))return +t;
-  const m=t.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?(\.\d+)?$/);if(!m)return NaN;const p=[m[1],m[2],m[3]].filter(x=>x!==undefined).map(Number);const f=m[4]?+m[4]:0;
-  return (p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1])+f};
-let dropped=0;
-function parseAnswer(t){ t=t.replace(/```(json)?/gi,'').replace(/,\s*([\]}])/g,'$1'); const a=t.indexOf('['),b=t.lastIndexOf(']'); if(a<0||b<a) throw new Error('JSON 배열([ ... ])을 찾지 못했습니다.');
-  let arr; try{arr=JSON.parse(t.slice(a,b+1))}catch(e){throw new Error('JSON 형식이 올바르지 않습니다.')}
-  const dur=$('v').duration||1e9;
-  if(!Array.isArray(arr))arr=[arr];
-  const ok=arr.map(c=>({...c,start:toSec(c.start),end:toSec(c.end)})).filter(c=>isFinite(c.start)&&isFinite(c.end)&&c.end>c.start&&c.start<dur);
-  dropped=arr.length-ok.length; if(!ok.length)throw new Error('유효한 시간 구간이 없습니다.');
-  return ok.map(c=>({short_title:c.short_title||c.in_title||c.hook||'',title:c.title||'',hashtags:c.hashtags||'',why:c.why||'',risk:c.risk||'',start:Math.max(0,c.start),end:Math.min(dur,c.start+Math.min(MAXLEN,c.end-c.start))})).sort((a,b)=>a.start-b.start) }
-async function askAPI(prompt){
-  const mode=$('aiMode').value,key=$('aiKey').value.trim(); if(!key) throw new Error('API 열쇠를 입력하세요.'); store.set('sf_key_'+mode,key);
-  if(mode==='gemini'){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-    const j=await r.json(); if(!r.ok) throw new Error('제미나이 오류: '+(j.error?.message||r.status));
-    return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
-  }
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:4000,messages:[{role:'user',content:prompt}]})});
-  const j=await r.json(); if(!r.ok) throw new Error('Claude 오류: '+(j.error?.message||r.status));
-  return (j.content||[]).map(c=>c.text||'').join('');
-}
-$('copyQ').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastPrompt);$('copyMsg').textContent='복사되었습니다. AI 채팅창에 붙여넣으세요.'}catch(e){$('answer').value=lastPrompt;$('answer').select();$('copyMsg').textContent='아래 칸에서 직접 복사(Ctrl/⌘+C)한 뒤 비우고 답을 붙여넣으세요.'}});
-$('useA').addEventListener('click',async()=>{ if(busy)return; busy=true; stopReq=false; refresh();
-  try{ const c=parseAnswer($('answer').value); $('pasteBox').hidden=true; step('ai','done',c.length+'개'); await afterPick(c);}catch(e){msg(e.message,true);busy=false;making=false;refresh()} });
+    }
+    const toSec = v => {
+      if (typeof v === 'number') return v; const t = String(v ?? '').trim().replace(/초$/, ''); if (/^\d+(\.\d+)?$/.test(t)) return +t;
+      const m = t.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?(\.\d+)?$/); if (!m) return NaN; const p = [m[1], m[2], m[3]].filter(x => x !== undefined).map(Number); const f = m[4] ? +m[4] : 0;
+      return (p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]) + f
+    };
+    let dropped = 0;
+    function parseAnswer(t) {
+      t = t.replace(/```(json)?/gi, '').replace(/,\s*([\]}])/g, '$1'); const a = t.indexOf('['), b = t.lastIndexOf(']'); if (a < 0 || b < a) throw new Error('JSON 배열([ ... ])을 찾지 못했습니다.');
+      let arr; try { arr = JSON.parse(t.slice(a, b + 1)) } catch (e) { throw new Error('JSON 형식이 올바르지 않습니다.') }
+      const dur = $('v').duration || 1e9;
+      if (!Array.isArray(arr)) arr = [arr];
+      const ok = arr.map(c => ({ ...c, start: toSec(c.start), end: toSec(c.end) })).filter(c => isFinite(c.start) && isFinite(c.end) && c.end > c.start && c.start < dur);
+      dropped = arr.length - ok.length; if (!ok.length) throw new Error('유효한 시간 구간이 없습니다.');
+      return ok.map(c => ({ short_title: c.short_title || c.in_title || c.hook || '', title: c.title || '', hashtags: c.hashtags || '', why: c.why || '', risk: c.risk || '', start: Math.max(0, c.start), end: Math.min(dur, c.start + Math.min(MAXLEN, c.end - c.start)) })).sort((a, b) => a.start - b.start)
+    }
+    async function askAPI(prompt) {
+      const mode = $('aiMode').value, key = $('aiKey').value.trim(); if (!key) throw new Error('API 열쇠를 입력하세요.'); store.set('sf_key_' + mode, key);
+      if (mode === 'gemini') {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }) });
+        const j = await r.json(); if (!r.ok) throw new Error('제미나이 오류: ' + (j.error?.message || r.status));
+        return j.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+      }
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }) });
+      const j = await r.json(); if (!r.ok) throw new Error('Claude 오류: ' + (j.error?.message || r.status));
+      return (j.content || []).map(c => c.text || '').join('');
+    }
+    $('copyQ').addEventListener('click', async () => { try { await navigator.clipboard.writeText(lastPrompt); $('copyMsg').textContent = '복사되었습니다. AI 채팅창에 붙여넣으세요.' } catch (e) { $('answer').value = lastPrompt; $('answer').select(); $('copyMsg').textContent = '아래 칸에서 직접 복사(Ctrl/⌘+C)한 뒤 비우고 답을 붙여넣으세요.' } });
+    $('useA').addEventListener('click', async () => {
+      if (busy) return; busy = true; stopReq = false; refresh();
+      try { const c = parseAnswer($('answer').value); $('pasteBox').hidden = true; step('ai', 'done', c.length + '개'); await afterPick(c); } catch (e) { msg(e.message, true); busy = false; making = false; refresh() }
+    });
 
-/* ---------- 얼굴 (장면별 화면 맞추기) ---------- */
-let faceReady=null;
-function loadFace(){ if(faceReady)return faceReady;
-  faceReady=new Promise((res,rej)=>{const go=async()=>{try{const fa=window.faceapi;
-    await fa.tf.setBackend('webgl').catch(()=>fa.tf.setBackend('cpu')); await fa.tf.ready();
-    await Promise.all([fa.nets.ssdMobilenetv1.loadFromUri(FACEMODEL),fa.nets.faceLandmark68Net.loadFromUri(FACEMODEL),fa.nets.faceRecognitionNet.loadFromUri(FACEMODEL)]);res(fa)}catch(e){rej(e)}};
-    if(window.faceapi)return go(); const s=document.createElement('script');s.src=FACEAPI;s.onload=go;s.onerror=()=>{s.remove();rej(new Error('얼굴 인식 모듈 로드 실패'))};document.head.appendChild(s)});
-  faceReady.catch(()=>{faceReady=null});
-  return faceReady }
-const work=document.createElement('canvas');
-function grab(v,w){const h=Math.round(v.videoHeight*w/v.videoWidth);work.width=w;work.height=h;work.getContext('2d').drawImage(v,0,0,w,h);return work}
-async function faces(v,withDesc){const fa=await loadFace();const c=grab(v,640);
-  const opt=new fa.SsdMobilenetv1Options({minConfidence:0.5});
-  const r=withDesc?await fa.detectAllFaces(c,opt).withFaceLandmarks().withFaceDescriptors():(await fa.detectAllFaces(c,opt)).map(d=>({detection:d}));
-  return r.map(x=>({box:x.detection.box,desc:x.descriptor,cx:(x.detection.box.x+x.detection.box.width/2)/c.width,area:x.detection.box.width*x.detection.box.height}))}
-$('pickFace').addEventListener('click',async()=>{ const v=$('v'); if(!v.src) return msg('먼저 영상을 넣고 주인공이 나온 장면에서 멈춰 주세요.',true);
-  $('pickFace').disabled=true; msg('화면에서 얼굴을 찾는 중입니다…');
-  try{ const fs=await faces(v,true); const box=$('faces'); box.innerHTML='';
-    if(!fs.length){msg('현재 화면에서 얼굴을 찾지 못했습니다.',true);return}
-    const src=grab(v,640);
-    fs.forEach(f=>{const c=document.createElement('canvas');c.width=64;c.height=64;const b=f.box,m=b.width*0.25;
-      c.getContext('2d').drawImage(src,b.x-m,b.y-m,b.width+2*m,b.height+2*m,0,0,64,64);c.title='주인공으로 지정';
-      c.onclick=()=>{target=f.desc;box.innerHTML='';box.appendChild(c);c.style.borderColor='var(--fg)';c.onclick=null;$('multi').value='follow';store.set('sf_multi','follow');$('clearFace').hidden=false;msg('주인공 얼굴을 지정했습니다.')};box.appendChild(c)});
-    msg('아래 얼굴 중 주인공을 선택하세요.');
-  }catch(e){msg('얼굴 인식 실패: '+e.message,true)}finally{$('pickFace').disabled=false}});
+    /* ---------- 얼굴 (장면별 화면 맞추기) ---------- */
+    let faceReady = null;
+    function loadFace() {
+      if (faceReady) return faceReady;
+      faceReady = new Promise((res, rej) => {
+        const go = async () => {
+          try {
+            const fa = window.faceapi;
+            await fa.tf.setBackend('webgl').catch(() => fa.tf.setBackend('cpu')); await fa.tf.ready();
+            await Promise.all([fa.nets.ssdMobilenetv1.loadFromUri(FACEMODEL), fa.nets.faceLandmark68Net.loadFromUri(FACEMODEL), fa.nets.faceRecognitionNet.loadFromUri(FACEMODEL)]); res(fa)
+          } catch (e) { rej(e) }
+        };
+        if (window.faceapi) return go(); const s = document.createElement('script'); s.src = FACEAPI; s.onload = go; s.onerror = () => { s.remove(); rej(new Error('얼굴 인식 모듈 로드 실패')) }; document.head.appendChild(s)
+      });
+      faceReady.catch(() => { faceReady = null });
+      return faceReady
+    }
+    const work = document.createElement('canvas');
+    function grab(v, w) { const h = Math.round(v.videoHeight * w / v.videoWidth); work.width = w; work.height = h; work.getContext('2d').drawImage(v, 0, 0, w, h); return work }
+    async function faces(v, withDesc) {
+      const fa = await loadFace(); const c = grab(v, 640);
+      const opt = new fa.SsdMobilenetv1Options({ minConfidence: 0.5 });
+      const r = withDesc ? await fa.detectAllFaces(c, opt).withFaceLandmarks().withFaceDescriptors() : (await fa.detectAllFaces(c, opt)).map(d => ({ detection: d }));
+      return r.map(x => ({ box: x.detection.box, desc: x.descriptor, cx: (x.detection.box.x + x.detection.box.width / 2) / c.width, area: x.detection.box.width * x.detection.box.height }))
+    }
+    $('pickFace').addEventListener('click', async () => {
+      const v = $('v'); if (!v.src) return msg('먼저 영상을 넣고 주인공이 나온 장면에서 멈춰 주세요.', true);
+      $('pickFace').disabled = true; msg('화면에서 얼굴을 찾는 중입니다…');
+      try {
+        const fs = await faces(v, true); const box = $('faces'); box.innerHTML = '';
+        if (!fs.length) { msg('현재 화면에서 얼굴을 찾지 못했습니다.', true); return }
+        const src = grab(v, 640);
+        fs.forEach(f => {
+          const c = document.createElement('canvas'); c.width = 64; c.height = 64; const b = f.box, m = b.width * 0.25;
+          c.getContext('2d').drawImage(src, b.x - m, b.y - m, b.width + 2 * m, b.height + 2 * m, 0, 0, 64, 64); c.title = '주인공으로 지정';
+          c.onclick = () => { target = f.desc; box.innerHTML = ''; box.appendChild(c); c.style.borderColor = 'var(--fg)'; c.onclick = null; $('multi').value = 'follow'; store.set('sf_multi', 'follow'); $('clearFace').hidden = false; msg('주인공 얼굴을 지정했습니다.') }; box.appendChild(c)
+        });
+        msg('아래 얼굴 중 주인공을 선택하세요.');
+      } catch (e) { msg('얼굴 인식 실패: ' + e.message, true) } finally { $('pickFace').disabled = false }
+    });
 
-function clearFace(){target=null;$('faces').innerHTML='';$('clearFace').hidden=true}
-$('clearFace').addEventListener('click',()=>{clearFace();msg('주인공 얼굴 지정을 해제했습니다.')});
-const tiny=document.createElement('canvas');tiny.width=64;tiny.height=36;
-async function sceneCuts(v,a,b){ const tc=tiny.getContext('2d',{willReadFrequently:true});let prev=null;const cuts=[a];
-  for(let t=a;t<b;t+=0.5){await seek(v,t);tc.drawImage(v,0,0,64,36);const d=tc.getImageData(0,0,64,36).data;
-    if(prev){let s=0;for(let i=0;i<d.length;i+=4)s+=Math.abs(d[i]-prev[i])+Math.abs(d[i+1]-prev[i+1])+Math.abs(d[i+2]-prev[i+2]);if(s/(64*36*3)>28&&t-cuts[cuts.length-1]>0.8)cuts.push(t-0.25)}
-    prev=d}
-  cuts.push(b); return cuts.slice(0,-1).map((s,i)=>({s,e:cuts[i+1]})) }
-async function frameClip(c,f){
-  const v=$('av'); if(v.readyState<1) await new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true}));
-  const sc=await sceneCuts(v,c.fs,c.fe);
-  for(const s of sc){ if(stopReq)throw new Error('중단됨'); await seek(v,(s.s+s.e)/2); let fs=[]; try{fs=await faces(v,!!target&&$('multi').value==='follow')}catch(e){}
-    let crop={mode:'cover',cx:0.5};
-    if(fs.length===1) crop.cx=fs[0].cx;
-    else if(fs.length>1){
-      if($('multi').value==='follow'&&target){const fa=await loadFace();let best=null,bd=9;for(const x of fs){if(!x.desc)continue;const d=fa.euclideanDistance(target,x.desc);if(d<bd){bd=d;best=x}}
-        if(best&&bd<0.6)crop.cx=best.cx;else crop.cx=fs.reduce((a,x)=>a+x.cx,0)/fs.length}
-      else if($('multi').value==='all') crop={mode:'all',cx:0.5};
-      else crop.cx=fs.reduce((a,x)=>a+x.cx,0)/fs.length}
-    s.crop=crop }
-  c.scenes=sc;
-}
-const cropAt=(c,t)=>{if(!c.scenes)return null;for(const s of c.scenes)if(t>=s.s&&t<s.e)return s.crop;return c.scenes[c.scenes.length-1]?.crop||null};
+    function clearFace() { target = null; $('faces').innerHTML = ''; $('clearFace').hidden = true }
+    $('clearFace').addEventListener('click', () => { clearFace(); msg('주인공 얼굴 지정을 해제했습니다.') });
+    const tiny = document.createElement('canvas'); tiny.width = 64; tiny.height = 36;
+    async function sceneCuts(v, a, b) {
+      const tc = tiny.getContext('2d', { willReadFrequently: true }); let prev = null; const cuts = [a];
+      for (let t = a; t < b; t += 0.5) {
+        await seek(v, t); tc.drawImage(v, 0, 0, 64, 36); const d = tc.getImageData(0, 0, 64, 36).data;
+        if (prev) { let s = 0; for (let i = 0; i < d.length; i += 4)s += Math.abs(d[i] - prev[i]) + Math.abs(d[i + 1] - prev[i + 1]) + Math.abs(d[i + 2] - prev[i + 2]); if (s / (64 * 36 * 3) > 28 && t - cuts[cuts.length - 1] > 0.8) cuts.push(t - 0.25) }
+        prev = d
+      }
+      cuts.push(b); return cuts.slice(0, -1).map((s, i) => ({ s, e: cuts[i + 1] }))
+    }
+    async function frameClip(c, f) {
+      const v = $('av'); if (v.readyState < 1) await new Promise(r => v.addEventListener('loadedmetadata', r, { once: true }));
+      const sc = await sceneCuts(v, c.fs, c.fe);
+      for (const s of sc) {
+        if (stopReq) throw new Error('중단됨'); await seek(v, (s.s + s.e) / 2); let fs = []; try { fs = await faces(v, !!target && $('multi').value === 'follow') } catch (e) { }
+        let crop = { mode: 'cover', cx: 0.5 };
+        if (fs.length === 1) crop.cx = fs[0].cx;
+        else if (fs.length > 1) {
+          if ($('multi').value === 'follow' && target) {
+            const fa = await loadFace(); let best = null, bd = 9; for (const x of fs) { if (!x.desc) continue; const d = fa.euclideanDistance(target, x.desc); if (d < bd) { bd = d; best = x } }
+            if (best && bd < 0.6) crop.cx = best.cx; else crop.cx = fs.reduce((a, x) => a + x.cx, 0) / fs.length
+          }
+          else if ($('multi').value === 'all') crop = { mode: 'all', cx: 0.5 };
+          else crop.cx = fs.reduce((a, x) => a + x.cx, 0) / fs.length
+        }
+        s.crop = crop
+      }
+      c.scenes = sc;
+    }
+    const cropAt = (c, t) => { if (!c.scenes) return null; for (const s of c.scenes) if (t >= s.s && t < s.e) return s.crop; return c.scenes[c.scenes.length - 1]?.crop || null };
 
-/* ---------- 결과 ---------- */
-async function afterPick(picked){
-  const pad=Math.max(0,Math.min(10,+$('pad').value||0)),dur=$('v').duration;
-  clips=picked.map(c=>({...c,fs:Math.max(0,c.start-pad),fe:Math.min(dur,c.end+pad)}));
-  drawClips(); saveState();
-  const warn=cur.video.fit==='cover'?await frameAll():(step('frame','done','생략'),'');
-  prog(1); const extra=(dropped?` (${dropped}개 구간 제외됨)`:'')+(cutFrom!==null?` (${fmt(cutFrom)} 이후 대본 생략됨)`:'');
-  msg((warn?warn+' · ':'')+`${clips.length}개 후보가 준비되었습니다. 앞뒤 ${pad}초 여유가 포함되어 있습니다.`+extra, !!warn||!!extra);
-  busy=false; refresh(); saveState();
-}
-async function frameAll(){ step('frame','run',''); making=true; refresh(); msg('장면별 화면 위치를 맞추는 중입니다…');
-  try{ await loadFace(); for(let i=0;i<clips.length;i++){if(stopReq)throw new Error('중단됨');step('frame','run',`${i+1}/${clips.length}`);prog(0.85+0.15*i/clips.length);await frameClip(clips[i],cur);drawClips()} step('frame','done','완료'); return '' }
-  catch(e){ step('frame','fail',''); return stopReq?'화면 위치 맞춤 중단됨':'화면 자동 맞춤 실패 ('+e.message+')' }
-  finally{ making=false } }
-async function reframeAll(force){ if(busy||!clips.length)return; if(force)clips.forEach(c=>delete c.scenes);
-  busy=true; stopReq=false; refresh(); const w=await frameAll(); busy=false; refresh(); saveState(); msg(w||'화면 위치를 다시 맞췄습니다.',!!w) }
+    /* ---------- 결과 ---------- */
+    async function afterPick(picked) {
+      const pad = Math.max(0, Math.min(10, +$('pad').value || 0)), dur = $('v').duration;
+      clips = picked.map(c => ({ ...c, fs: Math.max(0, c.start - pad), fe: Math.min(dur, c.end + pad) }));
+      drawClips(); saveState();
+      const warn = cur.video.fit === 'cover' ? await frameAll() : (step('frame', 'done', '생략'), '');
+      prog(1); const extra = (dropped ? ` (${dropped}개 구간 제외됨)` : '') + (cutFrom !== null ? ` (${fmt(cutFrom)} 이후 대본 생략됨)` : '');
+      msg((warn ? warn + ' · ' : '') + `${clips.length}개 후보가 준비되었습니다. 앞뒤 ${pad}초 여유가 포함되어 있습니다.` + extra, !!warn || !!extra);
+      busy = false; refresh(); saveState();
+    }
+    async function frameAll() {
+      step('frame', 'run', ''); making = true; refresh(); msg('장면별 화면 위치를 맞추는 중입니다…');
+      try { await loadFace(); for (let i = 0; i < clips.length; i++) { if (stopReq) throw new Error('중단됨'); step('frame', 'run', `${i + 1}/${clips.length}`); prog(0.85 + 0.15 * i / clips.length); await frameClip(clips[i], cur); drawClips() } step('frame', 'done', '완료'); return '' }
+      catch (e) { step('frame', 'fail', ''); return stopReq ? '화면 위치 맞춤 중단됨' : '화면 자동 맞춤 실패 (' + e.message + ')' }
+      finally { making = false }
+    }
+    async function reframeAll(force) {
+      if (busy || !clips.length) return; if (force) clips.forEach(c => delete c.scenes);
+      busy = true; stopReq = false; refresh(); const w = await frameAll(); busy = false; refresh(); saveState(); msg(w || '화면 위치를 다시 맞췄습니다.', !!w)
+    }
 
-function drawClips(){
-  const box=$('clips'); if(pv)pv.stop();
-  if(!clips.length){box.innerHTML='<div class="empty">영상을 넣고 ‘쇼츠 뽑기’를 실행하면 이곳에 후보 목록이 표시됩니다.</div>';refresh();return}
-  const pad=Math.max(0,Math.min(10,+$('pad').value||0)),dur=$('v').duration||1e9;
-  box.innerHTML='';
-  clips.forEach((c,i)=>{
-    c.fs=Math.max(0,c.start-pad); c.fe=Math.min(dur,c.end+pad);
-    const core=c.end-c.start, el=document.createElement('div'); el.className='clip';
-    const pL=isFinite(dur)&&dur>0?(c.fs/dur*100).toFixed(2):0, pW=isFinite(dur)&&dur>0?((c.fe-c.fs)/dur*100).toFixed(2):0;
-    const cL=isFinite(dur)&&dur>0?(c.start/dur*100).toFixed(2):0, cW=isFinite(dur)&&dur>0?(core/dur*100).toFixed(2):0;
-    el.innerHTML=`<div class="thumb-wrap" data-a="play" title="미리보기 재생"><canvas width="240" height="427" data-a="play"></canvas><div class="thumb-play"><span data-a="play">미리보기</span></div></div>
+    function drawClips() {
+      const box = $('clips'); if (pv) pv.stop();
+      if (!clips.length) { box.innerHTML = '<div class="empty">영상을 넣고 ‘쇼츠 뽑기’를 실행하면 이곳에 후보 목록이 표시됩니다.</div>'; refresh(); return }
+      const pad = Math.max(0, Math.min(10, +$('pad').value || 0)), dur = $('v').duration || 1e9;
+      box.innerHTML = '';
+      clips.forEach((c, i) => {
+        c.fs = Math.max(0, c.start - pad); c.fe = Math.min(dur, c.end + pad);
+        const core = c.end - c.start, el = document.createElement('div'); el.className = 'clip';
+        const pL = isFinite(dur) && dur > 0 ? (c.fs / dur * 100).toFixed(2) : 0, pW = isFinite(dur) && dur > 0 ? ((c.fe - c.fs) / dur * 100).toFixed(2) : 0;
+        const cL = isFinite(dur) && dur > 0 ? (c.start / dur * 100).toFixed(2) : 0, cW = isFinite(dur) && dur > 0 ? (core / dur * 100).toFixed(2) : 0;
+        el.innerHTML = `<div class="thumb-wrap" data-a="play" title="미리보기 재생"><canvas width="240" height="427" data-a="play"></canvas><div class="thumb-play"><span data-a="play">미리보기</span></div></div>
     <div class="col" style="gap:8px">
       <div class="clip-head">
         <div class="meta">
-          <span><b>#${String(i+1).padStart(2,'0')}</b></span>
+          <span><b>#${String(i + 1).padStart(2, '0')}</b></span>
           <span>구간 <b>${fmt(c.start)} ~ ${fmt(c.end)}</b></span>
-          <span class="${core>MAXLEN?'over':''}">본문 <b>${core.toFixed(1)}초</b></span>
-          <span>파일 전체 <b>${(c.fe-c.fs).toFixed(1)}초</b> (편집점 ${fmt1(c.start-c.fs)} ~ ${fmt1(c.end-c.fs)})</span>
+          <span class="${core > MAXLEN ? 'over' : ''}">본문 <b>${core.toFixed(1)}초</b></span>
+          <span>파일 전체 <b>${(c.fe - c.fs).toFixed(1)}초</b> (편집점 ${fmt1(c.start - c.fs)} ~ ${fmt1(c.end - c.fs)})</span>
         </div>
         <div class="acts">
           <button data-a="play">미리보기</button>
@@ -890,221 +1967,279 @@ function drawClips(){
       <div class="scenes"></div>
       <small class="msg" data-r></small>
     </div>`;
-    const sti=el.querySelector('.sttl'),ti=el.querySelector('.ttl'),tg=el.querySelector('.tg');
-    sti.value=c.short_title||''; sti.placeholder='쇼츠 영상 안에 넣을 짧은 제목 (예: “검찰이 털어간 컴퓨터엔 / 엑셀 하나뿐”)';
-    ti.value=c.title||''; ti.placeholder='유튜브 게시물 제목 (저장 파일명으로도 쓰입니다)';
-    tg.value=c.hashtags||''; tg.placeholder='#해시태그 #Shorts';
-    sti.addEventListener('input',()=>{c.short_title=sti.value;saveState()});
-    ti.addEventListener('input',()=>{c.title=ti.value;saveState()});
-    tg.addEventListener('input',()=>{c.hashtags=tg.value;saveState()});
-    const whyEl=el.querySelector('.why');
-    whyEl.textContent=c.why||'';
-    if(c.risk){const rb=document.createElement('span');rb.className='risk-line';rb.textContent='· 확인: '+c.risk;whyEl.appendChild(rb)}
-    const sc=el.querySelector('.scenes');
-    if(cur.video.fit==='cover'&&c.scenes){
-      c.scenes.forEach((s,k)=>{const r=document.createElement('div');r.className='scene';
-        r.innerHTML=`<span>${fmt(s.s)}~${fmt(s.e)}</span><input type="range" min="0" max="1" step="0.01" value="${s.crop.cx}" aria-label="장면 ${k+1} 좌우 위치" ${s.crop.mode==='all'?'disabled':''}><label><input type="checkbox" ${s.crop.mode==='all'?'checked':''}>전체 표시</label>`;
-        const [rg,cb]=r.querySelectorAll('input');
-        rg.addEventListener('input',()=>{s.crop.cx=+rg.value;thumb(el.querySelector('canvas'),c,(s.s+s.e)/2)}); rg.addEventListener('change',saveState);
-        cb.addEventListener('change',()=>{s.crop.mode=cb.checked?'all':'cover';rg.disabled=cb.checked;thumb(el.querySelector('canvas'),c,(s.s+s.e)/2);saveState()});
-        sc.appendChild(r)}) }
-    box.appendChild(el); thumb(el.querySelector('canvas'),c,c.start+1);
-    el.addEventListener('click',e=>{const a=e.target.dataset?.a;if(a)act(i,a,el)});
-  });
-  refresh();
-}
-const tq=[];let tbusy=false;
-function thumb(cv,c,t){tq.push([cv,c,t]);if(!tbusy)runThumbs()}
-async function runThumbs(){tbusy=true;const v=$('tv');const img=await frameImg(cur);
-  while(tq.length){const [cv,c,t]=tq.shift();if(!cv.isConnected)continue;try{if(v.readyState<1)await new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true}));await seek(v,t);compose(cv.getContext('2d'),img,cur,v,240/1080,cropAt(c,t))}catch(e){}}
-  tbusy=false}
-function redrawThumbs(){ if(clips.length) drawClips(); }
-let pv=null;
-async function previewClip(c,el){
-  const btns=el.querySelectorAll('[data-a="play"]'),tw=el.querySelector('.thumb-wrap'),ov=el.querySelector('.thumb-play span');
-  if(pv){const same=pv.c===c;pv.stop();if(same)return}
-  const v=$('tv'),cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),img=await frameImg(cur);
-  while(tbusy)await new Promise(r=>setTimeout(r,50)); tbusy=true;
-  let on=true;
-  const setLbl=txt=>{btns.forEach(b=>{if(b.tagName==='BUTTON')b.textContent=txt});if(ov)ov.textContent=txt};
-  const stop=()=>{if(!on)return;on=false;v.pause();v.muted=true;tbusy=false;tw?.classList.remove('playing');setLbl('미리보기');if(pv&&pv.c===c)pv=null;if(tq.length)runThumbs();if(cv.isConnected)thumb(cv,c,c.start+1)};
-  pv={c,stop}; tw?.classList.add('playing'); setLbl('정지');
-  try{if(v.readyState<1)await new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true}));await seek(v,c.fs);v.muted=false;try{await v.play()}catch(e){v.muted=true;await v.play()}}catch(e){stop();return}
-  const loop=()=>{if(!on)return;const t=v.currentTime;compose(ctx,img,cur,v,240/1080,cropAt(c,t));if(t>=c.fe||v.ended)return stop();requestAnimationFrame(loop)};loop() }
-function reframeLater(c,el){ if(cur.video.fit!=='cover')return; c.pending=true; clearTimeout(c._t);
-  el.querySelector('[data-r]').textContent='잠시 후 화면 위치를 다시 맞춥니다…';
-  c._t=setTimeout(async function run(){ if(busy){c._t=setTimeout(run,800);return}
-    busy=true;making=true;stopReq=false;refresh(); try{await frameClip(c,cur)}catch(e){} c.pending=false;busy=false;making=false;drawClips();saveState() },1200) }
-async function act(i,a,el){
-  const c=clips[i],r=el.querySelector('[data-r]');
-  if(a==='play'){previewClip(c,el);return}
-  if(a==='del'){const b=el.querySelector('[data-a="del"]');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 제외';setTimeout(()=>{b.dataset.sure='';b.textContent='제외'},3000);return}
-    clearTimeout(c._t);clips.splice(i,1);drawClips();saveState();return}
-  if(a==='copy'){const t=[c.short_title?`[쇼츠 내 제목]\n${c.short_title}`:'',`[유튜브 게시 제목]\n${c.title||''}`,c.hashtags||''].filter(Boolean).join('\n\n');try{await navigator.clipboard.writeText(t);r.textContent='쇼츠 내 제목·유튜브 제목·태그 전체 복사됨'}catch(e){r.textContent=t}return}
-  if(a==='copy-s'){try{await navigator.clipboard.writeText(c.short_title||'');r.textContent='쇼츠 내 제목 복사됨'}catch(e){}return}
-  if(a==='copy-t'){try{await navigator.clipboard.writeText(c.title||'');r.textContent='유튜브 게시 제목 복사됨'}catch(e){}return}
-  if(a==='copy-g'){try{await navigator.clipboard.writeText(c.hashtags||'');r.textContent='해시태그 복사됨'}catch(e){}return}
-  if(/^[se][+-]/.test(a)){const k=a[0]==='s'?'start':'end',d=+a.slice(1),dur=$('v').duration||1e9,old=c[k];
-    c[k]=Math.max(0,Math.min(dur,c[k]+d)); if(c.end-c.start<3)c[k]=old; if(c[k]===old)return;
-    drawClips(); saveState(); const nel=$('clips').children[i]; if(nel)reframeLater(c,nel); return}
-  if(a==='save') await saveClip(i,r);
-}
-
-/* ---------- 저장 ---------- */
-let ac2=null,gain=null,dest=null;
-function pickMime(){for(const m of ['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.4d002a,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
-async function render(c,onp){
-  const rv=$('rv'); rv.muted=false;
-  if(!ac2){ac2=new AudioContext();const s=ac2.createMediaElementSource(rv);gain=ac2.createGain();dest=ac2.createMediaStreamDestination();s.connect(gain);gain.connect(dest)}
-  await ac2.resume();
-  const img=await frameImg(cur);
-  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const ctx=cv.getContext('2d');
-  const stream=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  const mime=pickMime(); if(!mime) throw new Error('이 브라우저는 영상 저장을 지원하지 않습니다.');
-  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8_000_000,audioBitsPerSecond:192_000});
-  const parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);
-  const a=c.fs,b=c.fe,len=b-a; rv.pause(); await seek(rv,a); gain.gain.value=0; compose(ctx,img,cur,rv,1,cropAt(c,a));
-  let alive=true,fail='',lastT=-1,lastMove=performance.now();
-  const wurl=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'}));
-  const tick=new Worker(wurl);
-  const end=why=>{if(!alive)return;alive=false;fail=why||'';tick.terminate();URL.revokeObjectURL(wurl);document.removeEventListener('visibilitychange',vis);rv.pause();gain.gain.value=0;setTimeout(()=>{try{rec.stop()}catch(e){}},150)};
-  const vis=()=>{if(alive&&document.hidden)end('__hidden')};
-  document.addEventListener('visibilitychange',vis);
-  const step=()=>{if(!alive)return;if(stopReq)return end('중단됨');const t=rv.currentTime,now=performance.now();
-    if(t<a-1||t>b+1)return end('녹화가 끊겼습니다. 다시 저장을 눌러 주세요.');
-    if(t!==lastT){lastT=t;lastMove=now}
-    else if(now-lastMove>8000)return end('영상이 멈춰 저장을 중단했습니다.');
-    else if(rv.paused&&!rv.ended&&now-lastMove>500)rv.play().catch(()=>{});
-    const k=t-a;gain.gain.value=Math.max(0,Math.min(1,k/0.1,(len-k)/0.2));
-    compose(ctx,img,cur,rv,1,cropAt(c,t));onp(k/len);
-    if(t>=b||rv.ended)end()};
-  tick.onmessage=step;
-  rec.start(1000);
-  await rv.play();
-  await stopped;
-  if(fail) throw new Error(fail);
-  return new Blob(parts,{type:mime.split(';')[0]});
-}
-/* ---------- 빠른 저장 ---------- */
-let MB=null,MX=null,demux=null;
-async function getDemux(){
-  if(demux&&demux.file===file)return demux;
-  if(!MB){MB=await import('https://cdn.jsdelivr.net/npm/mp4box@2.4.1/+esm');MX=await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm')}
-  const head=new Uint8Array(await file.slice(4,8).arrayBuffer()); if(String.fromCharCode(...head)!=='ftyp')throw new Error('mp4가 아닙니다');
-  const mp=MB.createFile();let info=null,err=null;mp.onReady=i=>info=i;mp.onError=e=>err=e;
-  let next=0;const CH=1<<20;
-  while(!info&&!err&&next<file.size){const ab=await file.slice(next,next+CH).arrayBuffer();const n=mp.appendBuffer(MB.MP4BoxBuffer.fromArrayBuffer(ab,next));next=n>next?n:next+ab.byteLength}
-  if(!info)throw new Error('mp4가 아닙니다');
-  const pick=type=>{const t=info.tracks.find(x=>x.type===type);if(!t)return null;const tr=mp.getTrackById(t.id);
-    const e=tr.edts?.elst?.entries?.[0],mt=e&&e.media_time>0?e.media_time:0;
-    const entry=tr.mdia.minf.stbl.stsd.entries[0];return {t,tr,entry,ts:t.timescale,mt,samples:tr.samples}};
-  const v=pick('video'),au=pick('audio');if(!v)throw new Error('영상 트랙 없음');
-  const box=v.entry.avcC||v.entry.hvcC||v.entry.vpcC||v.entry.av1C;let desc;
-  if(box){const ds=new MB.DataStream(undefined,0,MB.Endianness.BIG_ENDIAN);box.write(ds);desc=new Uint8Array(ds.buffer,8)}
-  const vcfg={codec:v.t.codec,codedWidth:v.t.video.width,codedHeight:v.t.video.height,description:desc,hardwareAcceleration:'prefer-hardware'};
-  if(!(await VideoDecoder.isConfigSupported(vcfg)).supported){delete vcfg.hardwareAcceleration;if(!(await VideoDecoder.isConfigSupported(vcfg)).supported)throw new Error('지원하지 않는 영상 코덱('+v.t.codec+')')}
-  let acfg=null;
-  if(au){let dsi;try{const d=au.entry.esds.esd.descs[0].descs[0];dsi=d.data}catch(e){}
-    acfg={codec:au.t.codec,sampleRate:au.t.audio.sample_rate,numberOfChannels:au.t.audio.channel_count,description:dsi};
-    if(!(await AudioDecoder.isConfigSupported(acfg)).supported)acfg=null}
-  demux={file,v,au:acfg?au:null,vcfg,acfg};return demux}
-async function fastOK(){try{if(!window.VideoDecoder||!window.VideoEncoder||!window.AudioEncoder)return false;
-  return (await VideoEncoder.isConfigSupported({codec:'avc1.640028',width:1080,height:1920,bitrate:8e6,framerate:30})).supported}catch(e){return false}}
-async function readSpan(list){if(!list.length)return {buf:new Uint8Array(0),base:0};const base=list[0].offset;let end=base;for(const x of list)end=Math.max(end,x.offset+x.size);
-  return {buf:new Uint8Array(await file.slice(base,end).arrayBuffer()),base}}
-async function renderFast(c,onp,sig){
-  const D=await getDemux(),img=await frameImg(cur),a=c.fs,b=c.fe,len=b-a,FPS=30,N=Math.round(len*FPS);
-  const pt=(D2,x)=>(x.cts-D2.mt)/D2.ts;
-  let aenc=null,aCh=0,aSR=0;
-  if(D.au){aCh=Math.min(2,D.acfg.numberOfChannels);aSR=D.acfg.sampleRate;
-    const ec={codec:'mp4a.40.2',sampleRate:aSR,numberOfChannels:aCh,bitrate:192000};
-    if(!(await AudioEncoder.isConfigSupported(ec)).supported)aCh=0}
-  const target=new MX.ArrayBufferTarget();
-  const muxer=new MX.Muxer({target,fastStart:'in-memory',firstTimestampBehavior:'offset',
-    video:{codec:'avc',width:1080,height:1920,frameRate:FPS},...(aCh?{audio:{codec:'aac',sampleRate:aSR,numberOfChannels:aCh}}:{})});
-  let fail=null;const bad=e=>{fail=fail||e};
-  const venc=new VideoEncoder({output:(ch,m)=>muxer.addVideoChunk(ch,m),error:bad});
-  venc.configure({codec:'avc1.640028',width:1080,height:1920,bitrate:8_000_000,framerate:FPS,latencyMode:'quality'});
-  const cv=new OffscreenCanvas(1080,1920),ctx=cv.getContext('2d');
-  const vs=D.v.samples;let i0=0;for(let i=0;i<vs.length;i++){if(pt(D.v,vs[i])>a+0.001)break;if(vs[i].is_sync)i0=i}
-  let i1=i0;while(i1<vs.length&&vs[i1].dts/D.v.ts-D.v.mt/D.v.ts<=b+1)i1++;
-  const vlist=vs.slice(i0,i1);const span=await readSpan(vlist);
-  let k=0,prev=null;const pend=[];
-  const emit=(fr,upto)=>{while(k<N&&(upto===null||a+k/FPS<upto)){compose(ctx,img,cur,fr,1,cropAt(c,a+k/FPS));
-      const vf=new VideoFrame(cv,{timestamp:Math.round(k*1e6/FPS),duration:Math.round(1e6/FPS)});venc.encode(vf,{keyFrame:k%60===0});vf.close();k++}};
-  const vdec=new VideoDecoder({output:f=>pend.push(f),error:bad});vdec.configure(D.vcfg);
-  const drain=async()=>{while(pend.length){const f=pend.shift();const t=f.timestamp/1e6;
-      if(prev&&t>a)emit(prev,t);if(prev)prev.close();prev=f;
-      while(venc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));}
-    onp(k/N)};
-  for(const x of vlist){if(fail)throw fail;if(sig.stop)throw new Error('__stop');
-    vdec.decode(new EncodedVideoChunk({type:x.is_sync?'key':'delta',timestamp:Math.round(pt(D.v,x)*1e6),duration:Math.round(x.duration/D.v.ts*1e6),data:span.buf.subarray(x.offset-span.base,x.offset-span.base+x.size)}));
-    while(vdec.decodeQueueSize>6)await new Promise(r=>setTimeout(r,2));
-    await drain();if(k>=N)break}
-  await vdec.flush().catch(e=>{if(k<N)bad(e)});await drain();if(prev){emit(prev,null);prev.close()}
-  pend.forEach(f=>f.close());try{vdec.close()}catch(e){}
-  if(k<N-2)throw new Error('영상 디코딩 미완료');
-  if(aCh){const as=D.au.samples.filter(x=>{const t=pt(D.au,x);return t>=a-0.2&&t<=b+0.1});const sp=await readSpan(as);
-    const chunks=[];const adec=new AudioDecoder({output:d=>chunks.push(d),error:bad});adec.configure(D.acfg);
-    for(const x of as)adec.decode(new EncodedAudioChunk({type:'key',timestamp:Math.round(pt(D.au,x)*1e6),duration:Math.round(x.duration/D.au.ts*1e6),data:sp.buf.subarray(x.offset-sp.base,x.offset-sp.base+x.size)}));
-    await adec.flush();adec.close();
-    const total=Math.round(len*aSR),pcm=Array.from({length:aCh},()=>new Float32Array(total));
-    for(const d of chunks){const st=Math.round((d.timestamp/1e6-a)*aSR),n=d.numberOfFrames,src=d.numberOfChannels;
-      for(let ch=0;ch<aCh;ch++){const tmp=new Float32Array(n);d.copyTo(tmp,{planeIndex:Math.min(ch,src-1),format:'f32-planar'});
-        for(let j=0;j<n;j++){const o=st+j;if(o>=0&&o<total)pcm[ch][o]=tmp[j]}}d.close()}
-    const fi=0.1*aSR,fo=0.2*aSR;for(let j=0;j<total;j++){const g=Math.min(1,j/fi,(total-j)/fo);if(g<1)for(let ch=0;ch<aCh;ch++)pcm[ch][j]*=g}
-    const PRI=/Mac/.test(navigator.platform)?2112:1024,shift=Math.round(PRI/aSR*1e6);let meta=null;
-    aenc=new AudioEncoder({output:(ch,m)=>{if(m&&m.decoderConfig)meta=m;const t=ch.timestamp-shift;if(t<-ch.duration/2)return;
-      const d=new Uint8Array(ch.byteLength);ch.copyTo(d);muxer.addAudioChunkRaw(d,'key',Math.max(0,t),ch.duration,meta);meta=undefined},error:bad});aenc.configure({codec:'mp4a.40.2',sampleRate:aSR,numberOfChannels:aCh,bitrate:192000});
-    const F=1024;for(let j=0;j<total+PRI;j+=F){if(j>=total){const n=F,z=new AudioData({format:'f32-planar',sampleRate:aSR,numberOfFrames:n,numberOfChannels:aCh,timestamp:Math.round(j/aSR*1e6),data:new Float32Array(n*aCh)});aenc.encode(z);z.close();continue}const n=Math.min(F,total-j),buf=new Float32Array(n*aCh);for(let ch=0;ch<aCh;ch++)buf.set(pcm[ch].subarray(j,j+n),ch*n);
-      const ad=new AudioData({format:'f32-planar',sampleRate:aSR,numberOfFrames:n,numberOfChannels:aCh,timestamp:Math.round(j/aSR*1e6),data:buf});aenc.encode(ad);ad.close()}
-    await aenc.flush();aenc.close()}
-  await venc.flush();venc.close();if(fail)throw fail;
-  muxer.finalize();onp(1);
-  return new Blob([target.buffer],{type:'video/mp4'});
-}
-const safe=s=>(s||'쇼츠').replace(/[\\/:*?"<>|\n\r]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
-async function saveClip(i,r,keep){
-  const c=clips[i]; if(c.pending){r.textContent='화면 위치 맞춤이 끝난 뒤 눌러 주세요.';return}
-  if(busy)return;busy=true;if(!keep)stopReq=false;savingIdx=i;refresh();
-  try{ r.textContent='파일 생성 중…';
-    let blob=null; const sig={get stop(){return stopReq}};
-    if(await fastOK()){try{blob=await renderFast(c,p=>r.textContent=`저장 중… ${Math.round(Math.max(0,Math.min(1,p))*100)}%`,sig)}
-      catch(e){if(stopReq)throw new Error('중단됨');console.warn('빠른 저장 실패, 녹화 방식으로',e);r.textContent='일반 녹화 방식으로 전환합니다…'}}
-    while(!blob){ if(stopReq)throw new Error('중단됨');
-      if(document.hidden){r.textContent='탭이 가려져 대기 중입니다. 탭을 열면 다시 시작합니다.';await new Promise(ok=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);ok()}};document.addEventListener('visibilitychange',f)})}
-      try{blob=await render(c,p=>r.textContent=`녹화 중… ${Math.round(Math.max(0,Math.min(1,p))*100)}%`)}
-      catch(e){if(e.message!=='__hidden')throw e}
+        const sti = el.querySelector('.sttl'), ti = el.querySelector('.ttl'), tg = el.querySelector('.tg');
+        sti.value = c.short_title || ''; sti.placeholder = '쇼츠 영상 안에 넣을 짧은 제목 (예: “검찰이 털어간 컴퓨터엔 / 엑셀 하나뿐”)';
+        ti.value = c.title || ''; ti.placeholder = '유튜브 게시물 제목 (저장 파일명으로도 쓰입니다)';
+        tg.value = c.hashtags || ''; tg.placeholder = '#해시태그 #Shorts';
+        sti.addEventListener('input', () => { c.short_title = sti.value; saveState() });
+        ti.addEventListener('input', () => { c.title = ti.value; saveState() });
+        tg.addEventListener('input', () => { c.hashtags = tg.value; saveState() });
+        const whyEl = el.querySelector('.why');
+        whyEl.textContent = c.why || '';
+        if (c.risk) { const rb = document.createElement('span'); rb.className = 'risk-line'; rb.textContent = '· 확인: ' + c.risk; whyEl.appendChild(rb) }
+        const sc = el.querySelector('.scenes');
+        if (cur.video.fit === 'cover' && c.scenes) {
+          c.scenes.forEach((s, k) => {
+            const r = document.createElement('div'); r.className = 'scene';
+            r.innerHTML = `<span>${fmt(s.s)}~${fmt(s.e)}</span><input type="range" min="0" max="1" step="0.01" value="${s.crop.cx}" aria-label="장면 ${k + 1} 좌우 위치" ${s.crop.mode === 'all' ? 'disabled' : ''}><label><input type="checkbox" ${s.crop.mode === 'all' ? 'checked' : ''}>전체 표시</label>`;
+            const [rg, cb] = r.querySelectorAll('input');
+            rg.addEventListener('input', () => { s.crop.cx = +rg.value; thumb(el.querySelector('canvas'), c, (s.s + s.e) / 2) }); rg.addEventListener('change', saveState);
+            cb.addEventListener('change', () => { s.crop.mode = cb.checked ? 'all' : 'cover'; rg.disabled = cb.checked; thumb(el.querySelector('canvas'), c, (s.s + s.e) / 2); saveState() });
+            sc.appendChild(r)
+          })
+        }
+        box.appendChild(el); thumb(el.querySelector('canvas'), c, c.start + 1);
+        el.addEventListener('click', e => { const a = e.target.dataset?.a; if (a) act(i, a, el) });
+      });
+      refresh();
     }
-    const ext=blob.type.includes('mp4')?'mp4':'webm',name=`${$('sDate').value||today()}_${String(i+1).padStart(2,'0')}_${safe(c.title)}.${ext}`;
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-    r.textContent=`저장 완료: ${name} (${(blob.size/1e6).toFixed(1)} MB)`;
-  }catch(e){r.textContent=stopReq?'저장 중단됨':'저장 실패: '+(e?.message||e)}finally{busy=false;savingIdx=-1;refresh()}
-}
-$('saveall').addEventListener('click',async()=>{if(busy)return;stopReq=false;const els=[...document.querySelectorAll('.clip')];for(let i=0;i<clips.length;i++){if(stopReq)break;await saveClip(i,els[i].querySelector('[data-r]'),true)}if(stopReq)msg('전체 저장을 중단했습니다.')});
+    const tq = []; let tbusy = false;
+    function thumb(cv, c, t) { tq.push([cv, c, t]); if (!tbusy) runThumbs() }
+    async function runThumbs() {
+      tbusy = true; const v = $('tv'); const img = await frameImg(cur);
+      while (tq.length) { const [cv, c, t] = tq.shift(); if (!cv.isConnected) continue; try { if (v.readyState < 1) await new Promise(r => v.addEventListener('loadedmetadata', r, { once: true })); await seek(v, t); compose(cv.getContext('2d'), img, cur, v, 240 / 1080, cropAt(c, t)) } catch (e) { } }
+      tbusy = false
+    }
+    function redrawThumbs() { if (clips.length) drawClips(); }
+    let pv = null;
+    async function previewClip(c, el) {
+      const btns = el.querySelectorAll('[data-a="play"]'), tw = el.querySelector('.thumb-wrap'), ov = el.querySelector('.thumb-play span');
+      if (pv) { const same = pv.c === c; pv.stop(); if (same) return }
+      const v = $('tv'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), img = await frameImg(cur);
+      while (tbusy) await new Promise(r => setTimeout(r, 50)); tbusy = true;
+      let on = true;
+      const setLbl = txt => { btns.forEach(b => { if (b.tagName === 'BUTTON') b.textContent = txt }); if (ov) ov.textContent = txt };
+      const stop = () => { if (!on) return; on = false; v.pause(); v.muted = true; tbusy = false; tw?.classList.remove('playing'); setLbl('미리보기'); if (pv && pv.c === c) pv = null; if (tq.length) runThumbs(); if (cv.isConnected) thumb(cv, c, c.start + 1) };
+      pv = { c, stop }; tw?.classList.add('playing'); setLbl('정지');
+      try { if (v.readyState < 1) await new Promise(r => v.addEventListener('loadedmetadata', r, { once: true })); await seek(v, c.fs); v.muted = false; try { await v.play() } catch (e) { v.muted = true; await v.play() } } catch (e) { stop(); return }
+      const loop = () => { if (!on) return; const t = v.currentTime; compose(ctx, img, cur, v, 240 / 1080, cropAt(c, t)); if (t >= c.fe || v.ended) return stop(); requestAnimationFrame(loop) }; loop()
+    }
+    function reframeLater(c, el) {
+      if (cur.video.fit !== 'cover') return; c.pending = true; clearTimeout(c._t);
+      el.querySelector('[data-r]').textContent = '잠시 후 화면 위치를 다시 맞춥니다…';
+      c._t = setTimeout(async function run() {
+        if (busy) { c._t = setTimeout(run, 800); return }
+        busy = true; making = true; stopReq = false; refresh(); try { await frameClip(c, cur) } catch (e) { } c.pending = false; busy = false; making = false; drawClips(); saveState()
+      }, 1200)
+    }
+    async function act(i, a, el) {
+      const c = clips[i], r = el.querySelector('[data-r]');
+      if (a === 'play') { previewClip(c, el); return }
+      if (a === 'del') {
+        const b = el.querySelector('[data-a="del"]'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 제외'; setTimeout(() => { b.dataset.sure = ''; b.textContent = '제외' }, 3000); return }
+        clearTimeout(c._t); clips.splice(i, 1); drawClips(); saveState(); return
+      }
+      if (a === 'copy') { const t = [c.short_title ? `[쇼츠 내 제목]\n${c.short_title}` : '', `[유튜브 게시 제목]\n${c.title || ''}`, c.hashtags || ''].filter(Boolean).join('\n\n'); try { await navigator.clipboard.writeText(t); r.textContent = '쇼츠 내 제목·유튜브 제목·태그 전체 복사됨' } catch (e) { r.textContent = t } return }
+      if (a === 'copy-s') { try { await navigator.clipboard.writeText(c.short_title || ''); r.textContent = '쇼츠 내 제목 복사됨' } catch (e) { } return }
+      if (a === 'copy-t') { try { await navigator.clipboard.writeText(c.title || ''); r.textContent = '유튜브 게시 제목 복사됨' } catch (e) { } return }
+      if (a === 'copy-g') { try { await navigator.clipboard.writeText(c.hashtags || ''); r.textContent = '해시태그 복사됨' } catch (e) { } return }
+      if (/^[se][+-]/.test(a)) {
+        const k = a[0] === 's' ? 'start' : 'end', d = +a.slice(1), dur = $('v').duration || 1e9, old = c[k];
+        c[k] = Math.max(0, Math.min(dur, c[k] + d)); if (c.end - c.start < 3) c[k] = old; if (c[k] === old) return;
+        drawClips(); saveState(); const nel = $('clips').children[i]; if (nel) reframeLater(c, nel); return
+      }
+      if (a === 'save') await saveClip(i, r);
+    }
 
-/* ---------- 전체 실행 ---------- */
-$('go').addEventListener('click',async()=>{
-  if(busy||!file)return;
-  if(dirty&&$('go').dataset.sure!=='1'){$('go').dataset.sure='1';setTimeout(()=>$('go').dataset.sure='',6000);$('fed').open=true;fmsg('변경된 틀 설정을 먼저 저장해 주세요.',true);msg('틀 설정이 저장되지 않았습니다. 그대로 진행하려면 ‘쇼츠 뽑기’를 한 번 더 누르세요.',true);return}
-  if(!(await canSave()))return msg('크롬이나 엣지 브라우저에서 열어 주세요.',true);
-  pushHistory('sf_hist_prog',$('sProg').value,'progList',DEF_PROG);
-  pushHistory('sf_hist_chan',$('sChan').value,'chanList',DEF_CHAN);
-  busy=true;stopReq=false;refresh();prog(0);['asr','ai','frame'].forEach(k=>step(k,'',''));$('pasteBox').hidden=true;
-  try{
-    await document.fonts.load('30px "GmarketSansLight"');
-    if(!lines){ lines=await transcribe(); saveState(); showScript() } else step('asr','done','완료');
-    if(stopReq) throw new Error('중단됨');
-    if(!lines.length) throw new Error('인식된 음성이 없습니다.');
-    step('ai','run','대기 중'); lastPrompt=buildPrompt();
-    if($('aiMode').value==='paste'){ $('pasteBox').hidden=false; $('answer').value=''; $('copyMsg').textContent='복사한 뒤 사용 중인 AI 채팅창에 붙여넣으세요.'; msg('받아쓰기가 완료되었습니다. 아래에서 질문을 복사해 AI에 전달하세요.'+(cutFrom!==null?` (${fmt(cutFrom)} 이후 대본 생략됨)`:''),cutFrom!==null); $('pasteBox').scrollIntoView({behavior:'smooth',block:'center'}); busy=false; refresh(); return; }
-    msg('AI가 대목을 고르는 중입니다…');
-    const ans=await askAPI(lastPrompt); if(stopReq) throw new Error('중단됨'); const c=parseAnswer(ans); step('ai','done',c.length+'개'); await afterPick(c);
-  }catch(e){ const k=document.querySelector('#steps li.run')?.dataset.k; if(k)step(k,'fail'); msg(e.message||String(e),true); busy=false; making=false; refresh(); }
-});
+    /* ---------- 저장 ---------- */
+    let ac2 = null, gain = null, dest = null;
+    function pickMime() { for (const m of ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d002a,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; return '' }
+    async function render(c, onp) {
+      const rv = $('rv'); rv.muted = false;
+      if (!ac2) { ac2 = new AudioContext(); const s = ac2.createMediaElementSource(rv); gain = ac2.createGain(); dest = ac2.createMediaStreamDestination(); s.connect(gain); gain.connect(dest) }
+      await ac2.resume();
+      const img = await frameImg(cur);
+      const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const ctx = cv.getContext('2d');
+      const stream = cv.captureStream(30); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      const mime = pickMime(); if (!mime) throw new Error('이 브라우저는 영상 저장을 지원하지 않습니다.');
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 192_000 });
+      const parts = []; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data) }; const stopped = new Promise(r => rec.onstop = r);
+      const a = c.fs, b = c.fe, len = b - a; rv.pause(); await seek(rv, a); gain.gain.value = 0; compose(ctx, img, cur, rv, 1, cropAt(c, a));
+      let alive = true, fail = '', lastT = -1, lastMove = performance.now();
+      const wurl = URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'], { type: 'text/javascript' }));
+      const tick = new Worker(wurl);
+      const end = why => { if (!alive) return; alive = false; fail = why || ''; tick.terminate(); URL.revokeObjectURL(wurl); document.removeEventListener('visibilitychange', vis); rv.pause(); gain.gain.value = 0; setTimeout(() => { try { rec.stop() } catch (e) { } }, 150) };
+      const vis = () => { if (alive && document.hidden) end('__hidden') };
+      document.addEventListener('visibilitychange', vis);
+      const step = () => {
+        if (!alive) return; if (stopReq) return end('중단됨'); const t = rv.currentTime, now = performance.now();
+        if (t < a - 1 || t > b + 1) return end('녹화가 끊겼습니다. 다시 저장을 눌러 주세요.');
+        if (t !== lastT) { lastT = t; lastMove = now }
+        else if (now - lastMove > 8000) return end('영상이 멈춰 저장을 중단했습니다.');
+        else if (rv.paused && !rv.ended && now - lastMove > 500) rv.play().catch(() => { });
+        const k = t - a; gain.gain.value = Math.max(0, Math.min(1, k / 0.1, (len - k) / 0.2));
+        compose(ctx, img, cur, rv, 1, cropAt(c, t)); onp(k / len);
+        if (t >= b || rv.ended) end()
+      };
+      tick.onmessage = step;
+      rec.start(1000);
+      await rv.play();
+      await stopped;
+      if (fail) throw new Error(fail);
+      return new Blob(parts, { type: mime.split(';')[0] });
+    }
+    /* ---------- 빠른 저장 ---------- */
+    let MB = null, MX = null, demux = null;
+    async function getDemux() {
+      if (demux && demux.file === file) return demux;
+      if (!MB) { MB = await import('https://cdn.jsdelivr.net/npm/mp4box@2.4.1/+esm'); MX = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm') }
+      const head = new Uint8Array(await file.slice(4, 8).arrayBuffer()); if (String.fromCharCode(...head) !== 'ftyp') throw new Error('mp4가 아닙니다');
+      const mp = MB.createFile(); let info = null, err = null; mp.onReady = i => info = i; mp.onError = e => err = e;
+      let next = 0; const CH = 1 << 20;
+      while (!info && !err && next < file.size) { const ab = await file.slice(next, next + CH).arrayBuffer(); const n = mp.appendBuffer(MB.MP4BoxBuffer.fromArrayBuffer(ab, next)); next = n > next ? n : next + ab.byteLength }
+      if (!info) throw new Error('mp4가 아닙니다');
+      const pick = type => {
+        const t = info.tracks.find(x => x.type === type); if (!t) return null; const tr = mp.getTrackById(t.id);
+        const e = tr.edts?.elst?.entries?.[0], mt = e && e.media_time > 0 ? e.media_time : 0;
+        const entry = tr.mdia.minf.stbl.stsd.entries[0]; return { t, tr, entry, ts: t.timescale, mt, samples: tr.samples }
+      };
+      const v = pick('video'), au = pick('audio'); if (!v) throw new Error('영상 트랙 없음');
+      const box = v.entry.avcC || v.entry.hvcC || v.entry.vpcC || v.entry.av1C; let desc;
+      if (box) { const ds = new MB.DataStream(undefined, 0, MB.Endianness.BIG_ENDIAN); box.write(ds); desc = new Uint8Array(ds.buffer, 8) }
+      const vcfg = { codec: v.t.codec, codedWidth: v.t.video.width, codedHeight: v.t.video.height, description: desc, hardwareAcceleration: 'prefer-hardware' };
+      if (!(await VideoDecoder.isConfigSupported(vcfg)).supported) { delete vcfg.hardwareAcceleration; if (!(await VideoDecoder.isConfigSupported(vcfg)).supported) throw new Error('지원하지 않는 영상 코덱(' + v.t.codec + ')') }
+      let acfg = null;
+      if (au) {
+        let dsi; try { const d = au.entry.esds.esd.descs[0].descs[0]; dsi = d.data } catch (e) { }
+        acfg = { codec: au.t.codec, sampleRate: au.t.audio.sample_rate, numberOfChannels: au.t.audio.channel_count, description: dsi };
+        if (!(await AudioDecoder.isConfigSupported(acfg)).supported) acfg = null
+      }
+      demux = { file, v, au: acfg ? au : null, vcfg, acfg }; return demux
+    }
+    async function fastOK() {
+      try {
+        if (!window.VideoDecoder || !window.VideoEncoder || !window.AudioEncoder) return false;
+        return (await VideoEncoder.isConfigSupported({ codec: 'avc1.640028', width: 1080, height: 1920, bitrate: 8e6, framerate: 30 })).supported
+      } catch (e) { return false }
+    }
+    async function readSpan(list) {
+      if (!list.length) return { buf: new Uint8Array(0), base: 0 }; const base = list[0].offset; let end = base; for (const x of list) end = Math.max(end, x.offset + x.size);
+      return { buf: new Uint8Array(await file.slice(base, end).arrayBuffer()), base }
+    }
+    async function renderFast(c, onp, sig) {
+      const D = await getDemux(), img = await frameImg(cur), a = c.fs, b = c.fe, len = b - a, FPS = 30, N = Math.round(len * FPS);
+      const pt = (D2, x) => (x.cts - D2.mt) / D2.ts;
+      let aenc = null, aCh = 0, aSR = 0;
+      if (D.au) {
+        aCh = Math.min(2, D.acfg.numberOfChannels); aSR = D.acfg.sampleRate;
+        const ec = { codec: 'mp4a.40.2', sampleRate: aSR, numberOfChannels: aCh, bitrate: 192000 };
+        if (!(await AudioEncoder.isConfigSupported(ec)).supported) aCh = 0
+      }
+      const target = new MX.ArrayBufferTarget();
+      const muxer = new MX.Muxer({
+        target, fastStart: 'in-memory', firstTimestampBehavior: 'offset',
+        video: { codec: 'avc', width: 1080, height: 1920, frameRate: FPS }, ...(aCh ? { audio: { codec: 'aac', sampleRate: aSR, numberOfChannels: aCh } } : {})
+      });
+      let fail = null; const bad = e => { fail = fail || e };
+      const venc = new VideoEncoder({ output: (ch, m) => muxer.addVideoChunk(ch, m), error: bad });
+      venc.configure({ codec: 'avc1.640028', width: 1080, height: 1920, bitrate: 8_000_000, framerate: FPS, latencyMode: 'quality' });
+      const cv = new OffscreenCanvas(1080, 1920), ctx = cv.getContext('2d');
+      const vs = D.v.samples; let i0 = 0; for (let i = 0; i < vs.length; i++) { if (pt(D.v, vs[i]) > a + 0.001) break; if (vs[i].is_sync) i0 = i }
+      let i1 = i0; while (i1 < vs.length && vs[i1].dts / D.v.ts - D.v.mt / D.v.ts <= b + 1) i1++;
+      const vlist = vs.slice(i0, i1); const span = await readSpan(vlist);
+      let k = 0, prev = null; const pend = [];
+      const emit = (fr, upto) => {
+        while (k < N && (upto === null || a + k / FPS < upto)) {
+          compose(ctx, img, cur, fr, 1, cropAt(c, a + k / FPS));
+          const vf = new VideoFrame(cv, { timestamp: Math.round(k * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); venc.encode(vf, { keyFrame: k % 60 === 0 }); vf.close(); k++
+        }
+      };
+      const vdec = new VideoDecoder({ output: f => pend.push(f), error: bad }); vdec.configure(D.vcfg);
+      const drain = async () => {
+        while (pend.length) {
+          const f = pend.shift(); const t = f.timestamp / 1e6;
+          if (prev && t > a) emit(prev, t); if (prev) prev.close(); prev = f;
+          while (venc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 5));
+        }
+        onp(k / N)
+      };
+      for (const x of vlist) {
+        if (fail) throw fail; if (sig.stop) throw new Error('__stop');
+        vdec.decode(new EncodedVideoChunk({ type: x.is_sync ? 'key' : 'delta', timestamp: Math.round(pt(D.v, x) * 1e6), duration: Math.round(x.duration / D.v.ts * 1e6), data: span.buf.subarray(x.offset - span.base, x.offset - span.base + x.size) }));
+        while (vdec.decodeQueueSize > 6) await new Promise(r => setTimeout(r, 2));
+        await drain(); if (k >= N) break
+      }
+      await vdec.flush().catch(e => { if (k < N) bad(e) }); await drain(); if (prev) { emit(prev, null); prev.close() }
+      pend.forEach(f => f.close()); try { vdec.close() } catch (e) { }
+      if (k < N - 2) throw new Error('영상 디코딩 미완료');
+      if (aCh) {
+        const as = D.au.samples.filter(x => { const t = pt(D.au, x); return t >= a - 0.2 && t <= b + 0.1 }); const sp = await readSpan(as);
+        const chunks = []; const adec = new AudioDecoder({ output: d => chunks.push(d), error: bad }); adec.configure(D.acfg);
+        for (const x of as) adec.decode(new EncodedAudioChunk({ type: 'key', timestamp: Math.round(pt(D.au, x) * 1e6), duration: Math.round(x.duration / D.au.ts * 1e6), data: sp.buf.subarray(x.offset - sp.base, x.offset - sp.base + x.size) }));
+        await adec.flush(); adec.close();
+        const total = Math.round(len * aSR), pcm = Array.from({ length: aCh }, () => new Float32Array(total));
+        for (const d of chunks) {
+          const st = Math.round((d.timestamp / 1e6 - a) * aSR), n = d.numberOfFrames, src = d.numberOfChannels;
+          for (let ch = 0; ch < aCh; ch++) {
+            const tmp = new Float32Array(n); d.copyTo(tmp, { planeIndex: Math.min(ch, src - 1), format: 'f32-planar' });
+            for (let j = 0; j < n; j++) { const o = st + j; if (o >= 0 && o < total) pcm[ch][o] = tmp[j] }
+          } d.close()
+        }
+        const fi = 0.1 * aSR, fo = 0.2 * aSR; for (let j = 0; j < total; j++) { const g = Math.min(1, j / fi, (total - j) / fo); if (g < 1) for (let ch = 0; ch < aCh; ch++)pcm[ch][j] *= g }
+        const PRI = /Mac/.test(navigator.platform) ? 2112 : 1024, shift = Math.round(PRI / aSR * 1e6); let meta = null;
+        aenc = new AudioEncoder({
+          output: (ch, m) => {
+            if (m && m.decoderConfig) meta = m; const t = ch.timestamp - shift; if (t < -ch.duration / 2) return;
+            const d = new Uint8Array(ch.byteLength); ch.copyTo(d); muxer.addAudioChunkRaw(d, 'key', Math.max(0, t), ch.duration, meta); meta = undefined
+          }, error: bad
+        }); aenc.configure({ codec: 'mp4a.40.2', sampleRate: aSR, numberOfChannels: aCh, bitrate: 192000 });
+        const F = 1024; for (let j = 0; j < total + PRI; j += F) {
+          if (j >= total) { const n = F, z = new AudioData({ format: 'f32-planar', sampleRate: aSR, numberOfFrames: n, numberOfChannels: aCh, timestamp: Math.round(j / aSR * 1e6), data: new Float32Array(n * aCh) }); aenc.encode(z); z.close(); continue } const n = Math.min(F, total - j), buf = new Float32Array(n * aCh); for (let ch = 0; ch < aCh; ch++)buf.set(pcm[ch].subarray(j, j + n), ch * n);
+          const ad = new AudioData({ format: 'f32-planar', sampleRate: aSR, numberOfFrames: n, numberOfChannels: aCh, timestamp: Math.round(j / aSR * 1e6), data: buf }); aenc.encode(ad); ad.close()
+        }
+        await aenc.flush(); aenc.close()
+      }
+      await venc.flush(); venc.close(); if (fail) throw fail;
+      muxer.finalize(); onp(1);
+      return new Blob([target.buffer], { type: 'video/mp4' });
+    }
+    const safe = s => (s || '쇼츠').replace(/[\\/:*?"<>|\n\r]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+    async function saveClip(i, r, keep) {
+      const c = clips[i]; if (c.pending) { r.textContent = '화면 위치 맞춤이 끝난 뒤 눌러 주세요.'; return }
+      if (busy) return; busy = true; if (!keep) stopReq = false; savingIdx = i; refresh();
+      try {
+        r.textContent = '파일 생성 중…';
+        let blob = null; const sig = { get stop() { return stopReq } };
+        if (await fastOK()) {
+          try { blob = await renderFast(c, p => r.textContent = `저장 중… ${Math.round(Math.max(0, Math.min(1, p)) * 100)}%`, sig) }
+          catch (e) { if (stopReq) throw new Error('중단됨'); console.warn('빠른 저장 실패, 녹화 방식으로', e); r.textContent = '일반 녹화 방식으로 전환합니다…' }
+        }
+        while (!blob) {
+          if (stopReq) throw new Error('중단됨');
+          if (document.hidden) { r.textContent = '탭이 가려져 대기 중입니다. 탭을 열면 다시 시작합니다.'; await new Promise(ok => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); ok() } }; document.addEventListener('visibilitychange', f) }) }
+          try { blob = await render(c, p => r.textContent = `녹화 중… ${Math.round(Math.max(0, Math.min(1, p)) * 100)}%`) }
+          catch (e) { if (e.message !== '__hidden') throw e }
+        }
+        const ext = blob.type.includes('mp4') ? 'mp4' : 'webm', name = `${$('sDate').value || today()}_${String(i + 1).padStart(2, '0')}_${safe(c.title)}.${ext}`;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        r.textContent = `저장 완료: ${name} (${(blob.size / 1e6).toFixed(1)} MB)`;
+      } catch (e) { r.textContent = stopReq ? '저장 중단됨' : '저장 실패: ' + (e?.message || e) } finally { busy = false; savingIdx = -1; refresh() }
+    }
+    $('saveall').addEventListener('click', async () => { if (busy) return; stopReq = false; const els = [...document.querySelectorAll('.clip')]; for (let i = 0; i < clips.length; i++) { if (stopReq) break; await saveClip(i, els[i].querySelector('[data-r]'), true) } if (stopReq) msg('전체 저장을 중단했습니다.') });
 
-async function boot(){ aiUI(); try{await document.fonts.load('30px "GmarketSansLight"')}catch(e){} await loadFrames(); updSrc(); }
-if(store.get('sf_ok')===PASS) open();
-</script>
+    /* ---------- 전체 실행 ---------- */
+    $('go').addEventListener('click', async () => {
+      if (busy || !file) return;
+      if (dirty && $('go').dataset.sure !== '1') { $('go').dataset.sure = '1'; setTimeout(() => $('go').dataset.sure = '', 6000); $('fed').open = true; fmsg('변경된 틀 설정을 먼저 저장해 주세요.', true); msg('틀 설정이 저장되지 않았습니다. 그대로 진행하려면 ‘쇼츠 뽑기’를 한 번 더 누르세요.', true); return }
+      if (!(await canSave())) return msg('크롬이나 엣지 브라우저에서 열어 주세요.', true);
+      pushHistory('sf_hist_prog', $('sProg').value, 'progList', DEF_PROG);
+      pushHistory('sf_hist_chan', $('sChan').value, 'chanList', DEF_CHAN);
+      busy = true; stopReq = false; refresh(); prog(0);['asr', 'ai', 'frame'].forEach(k => step(k, '', '')); $('pasteBox').hidden = true;
+      try {
+        await document.fonts.load('30px "GmarketSansLight"');
+        if (!lines) { lines = await transcribe(); saveState(); showScript() } else step('asr', 'done', '완료');
+        if (stopReq) throw new Error('중단됨');
+        if (!lines.length) throw new Error('인식된 음성이 없습니다.');
+        step('ai', 'run', '대기 중'); lastPrompt = buildPrompt();
+        if ($('aiMode').value === 'paste') { $('pasteBox').hidden = false; $('answer').value = ''; $('copyMsg').textContent = '복사한 뒤 사용 중인 AI 채팅창에 붙여넣으세요.'; msg('받아쓰기가 완료되었습니다. 아래에서 질문을 복사해 AI에 전달하세요.' + (cutFrom !== null ? ` (${fmt(cutFrom)} 이후 대본 생략됨)` : ''), cutFrom !== null); $('pasteBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); busy = false; refresh(); return; }
+        msg('AI가 대목을 고르는 중입니다…');
+        const ans = await askAPI(lastPrompt); if (stopReq) throw new Error('중단됨'); const c = parseAnswer(ans); step('ai', 'done', c.length + '개'); await afterPick(c);
+      } catch (e) { const k = document.querySelector('#steps li.run')?.dataset.k; if (k) step(k, 'fail'); msg(e.message || String(e), true); busy = false; making = false; refresh(); }
+    });
+
+    async function boot() { aiUI(); try { await document.fonts.load('30px "GmarketSansLight"') } catch (e) { } await loadFrames(); updSrc(); }
+    if (store.get('sf_ok') === PASS) open();
+  </script>
 </body>
+
 </html>
