@@ -1407,7 +1407,11 @@
           <h2 class="sec-title">뽑힌 쇼츠</h2>
           <p class="sec-sub">썸네일을 누르면 미리 재생됩니다 · 제목을 수정하면 저장 파일명에 반영됩니다</p>
         </div>
-        <button class="blue" id="saveall" disabled>전부 저장</button>
+        <div class="row" style="align-items:center">
+          <span class="note" id="copyAllMsg" role="status"></span>
+          <button type="button" id="copyall" disabled>전부 글 복사</button>
+          <button class="blue" id="saveall" disabled>전부 저장</button>
+        </div>
       </div>
       <div class="clips" id="clips">
         <div class="empty">영상을 넣고 ‘쇼츠 뽑기’를 실행하면 이곳에 후보 목록이 표시됩니다.</div>
@@ -1730,7 +1734,7 @@
     function take(f) {
       if (!f || !(f.type.startsWith('video') || /\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name))) return msg('영상 파일만 넣을 수 있습니다.', true);
       file = f; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f);
-      $('v').src = url; $('v').hidden = false; $('rv').src = url; $('tv').src = url; $('av').src = url; lines = null; clips = []; $('sUrl').value = ''; $('sOff').value = ''; demux = null; clearFace();['asr', 'ai', 'frame'].forEach(k => step(k, '', '')); prog(0);
+      $('v').src = url; $('v').hidden = false; $('rv').src = url; $('tv').src = url; $('av').src = url; lines = null; clips = []; $('copyall').disabled = true; $('sUrl').value = ''; $('sOff').value = ''; demux = null; clearFace();['asr', 'ai', 'frame'].forEach(k => step(k, '', '')); prog(0);
       $('drop').classList.add('loaded');
       $('drop').innerHTML = `<span><b>${f.name.replace(/[<>&]/g, '')}</b> · ${(f.size / 1e6).toFixed(1)} MB</span><span class="drop-change">파일 변경</span>`;
       let back = ''; try {
@@ -2084,6 +2088,7 @@ ${text}`;
     ['sUrl', 'sOff'].forEach(k => $(k).addEventListener('input', () => { saveState(); document.querySelectorAll('.clip').forEach((el, i) => clips[i] && drawTimeline(el, clips[i])) }));
 
     function drawClips() {
+      $('copyall').disabled = !clips.length;
       const box = $('clips'); if (pv) pv.stop();
       if (!clips.length) { box.innerHTML = '<div class="empty">영상을 넣고 ‘쇼츠 뽑기’를 실행하면 이곳에 후보 목록이 표시됩니다.</div>'; refresh(); return }
       const pad = Math.max(0, Math.min(10, +$('pad').value || 0)), dur = $('v').duration || 1e9;
@@ -2390,6 +2395,11 @@ ${text}`;
         r.textContent = `저장 완료: ${name} (${(blob.size / 1e6).toFixed(1)} MB)`;
       } catch (e) { r.textContent = stopReq ? '저장 중단됨' : '저장 실패: ' + (e?.message || e) } finally { busy = false; savingIdx = -1; refresh() }
     }
+    $('copyall').addEventListener('click', async () => {
+      const m = $('copyAllMsg');
+      try { await navigator.clipboard.writeText(clips.map(infoText).join('\n\n────────────────────\n\n')); m.textContent = `쇼츠 ${clips.length}개 글 복사됨` } catch (e) { m.textContent = '복사하지 못했습니다. 다시 눌러 주세요.' }
+      setTimeout(() => m.textContent = '', 4000)
+    });
     $('saveall').addEventListener('click', async () => { if (busy) return; stopReq = false; const els = [...document.querySelectorAll('.clip')]; for (let i = 0; i < clips.length; i++) { if (stopReq) break; await saveClip(i, els[i].querySelector('[data-r]'), true) } if (stopReq) msg('전체 저장을 중단했습니다.') });
 
     /* ---------- 전체 실행 ---------- */
