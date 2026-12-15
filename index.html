@@ -824,7 +824,7 @@
 
     .trow {
       display: grid;
-      grid-template-columns: 96px minmax(0, 1fr) auto;
+      grid-template-columns: 112px minmax(0, 1fr) auto;
       gap: 8px;
       align-items: center
     }
@@ -924,6 +924,65 @@
     .endline b {
       color: var(--fg);
       font-weight: 500
+    }
+
+    /* 쇼츠 정보 (영상 아래) */
+    .info {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--line);
+      padding-top: 10px
+    }
+
+    .info summary {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--fg)
+    }
+
+    .info-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px
+    }
+
+    .info .trow {
+      align-items: start
+    }
+
+    .info .tlbl {
+      padding-top: 6px
+    }
+
+    .info input,
+    .info textarea {
+      width: 100%;
+      font-size: 15px;
+      line-height: 1.6;
+      background: var(--panel)
+    }
+
+    .info textarea {
+      resize: vertical
+    }
+
+    .info .tl {
+      font-size: 14.5px;
+      line-height: 1.7;
+      padding-top: 4px;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere
+    }
+
+    .info .tl a {
+      color: var(--accent)
+    }
+
+    .info .stale {
+      font-size: 14px;
+      color: var(--bad);
+      margin: 4px 0 0
     }
 
     .why {
@@ -1253,6 +1312,10 @@
         <div class="f"><span class="label">채널</span><input type="text" id="sChan" list="chanList"
             placeholder="취재편의점"><datalist id="chanList"></datalist></div>
         <div class="src-line" id="srcPrev"></div>
+        <div class="f"><span class="label">원본 유튜브 주소 (선택)</span><input type="text" id="sUrl"
+            placeholder="https://www.youtube.com/watch?v=…"></div>
+        <div class="f"><span class="label">넣은 파일의 시작 시각 (원본을 잘라 왔을 때만)</span><input type="text" id="sOff"
+            placeholder="0:00:00"></div>
       </aside>
     </div>
 
@@ -1667,12 +1730,12 @@
     function take(f) {
       if (!f || !(f.type.startsWith('video') || /\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name))) return msg('영상 파일만 넣을 수 있습니다.', true);
       file = f; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f);
-      $('v').src = url; $('v').hidden = false; $('rv').src = url; $('tv').src = url; $('av').src = url; lines = null; clips = []; demux = null; clearFace();['asr', 'ai', 'frame'].forEach(k => step(k, '', '')); prog(0);
+      $('v').src = url; $('v').hidden = false; $('rv').src = url; $('tv').src = url; $('av').src = url; lines = null; clips = []; $('sUrl').value = ''; $('sOff').value = ''; demux = null; clearFace();['asr', 'ai', 'frame'].forEach(k => step(k, '', '')); prog(0);
       $('drop').classList.add('loaded');
       $('drop').innerHTML = `<span><b>${f.name.replace(/[<>&]/g, '')}</b> · ${(f.size / 1e6).toFixed(1)} MB</span><span class="drop-change">파일 변경</span>`;
       let back = ''; try {
         const st = JSON.parse(store.get('sf_last') || 'null'); if (st && st.key === fkey()) {
-          lines = st.lines || null; clips = st.clips || [];
+          lines = st.lines || null; clips = st.clips || []; $('sUrl').value = st.url || ''; $('sOff').value = st.off || '';
           if (lines) { step('asr', 'done', '이전 대본'); showScript() } if (clips.length) step('ai', 'done', clips.length + '개');
           back = lines ? (clips.length ? ' (이전 대본과 후보 ' + clips.length + '개를 불러왔습니다)' : ' (이전에 받아쓴 대본을 불러왔습니다)') : ''
         }
@@ -1683,7 +1746,7 @@
       canSave().then(ok => { if (!ok) msg('이 브라우저는 영상 저장을 지원하지 않습니다. 크롬이나 엣지를 사용해 주세요.', true) });
     }
     const fkey = () => file ? file.name + '|' + file.size : '';
-    function saveState() { if (!file) return; try { store.set('sf_last', JSON.stringify({ key: fkey(), lines, clips: clips.map(({ _t, ...c }) => c) })) } catch (e) { } }
+    function saveState() { if (!file) return; try { store.set('sf_last', JSON.stringify({ key: fkey(), url: $('sUrl').value.trim(), off: $('sOff').value.trim(), lines, clips: clips.map(({ _t, ...c }) => c) })) } catch (e) { } }
     async function canSave() { return (await fastOK()) || !!pickMime() }
     function showScript() { if (!lines) return; $('scriptBox').hidden = false; $('scriptText').textContent = lines.map(l => `[${fmt(l.s)}] ${l.t}`).join('\n') }
     $('copyScript').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('scriptText').textContent); $('scriptMsg').textContent = '복사됨' } catch (e) { $('scriptMsg').textContent = '직접 선택해 복사해 주세요.' } });
@@ -1830,9 +1893,14 @@ self.onmessage=async(e)=>{const m=e.data;try{
 - risk: 올리기 전에 확인할 점(이름이 불확실함, 민감한 표현 등). 없으면 빈 문자열.
 - opening: 이 대목의 첫 줄을 받아쓴 글 그대로.
 - ending: 이 대목의 마지막 줄(결론 문장)을 받아쓴 글 그대로.
+- topic: 이 대목의 주제를 한 줄로. 무엇에 대한 말이고 핵심이 무엇인지.
+- wording: start부터 end까지 나온 말 전체(풀 워딩). 요약하거나 빼거나 보태지 말고, 자동 받아쓰기가 잘못 들은 낱말·이름과 띄어쓰기·문장부호만 바로잡으세요. 확실하지 않으면 받아쓴 글 그대로 두고 risk에 적으세요.
+- direction: 편집 방향. 어떤 말로 시작해 무엇을 보여 주고 어떤 말로 끝나는지 1~2문장.
+- cuts: 대목 안에서 빼도 뜻이 안 바뀌는 군더더기 구간(초와 이유). 없으면 빈 배열 []. 빼면 말뜻이 달라지는 곳은 넣지 마세요.
+- 글자 값 안에는 큰따옴표와 줄바꿈을 쓰지 마세요. 인용은 작은따옴표로 하세요.
 
 JSON 배열만 답하세요. 설명이나 다른 말은 쓰지 마세요.
-[{"start":초,"end":초,"opening":"","ending":"","short_title":"","title":"","hashtags":"","why":"","risk":""}]
+[{"start":초,"end":초,"opening":"","ending":"","short_title":"","title":"","hashtags":"","why":"","risk":"","topic":"","wording":"","direction":"","cuts":[{"start":초,"end":초,"why":""}]}]
 
 받아쓴 글:
 ${text}`;
@@ -1856,7 +1924,10 @@ ${text}`;
         const need = e - MAXLEN, nxt = (lines || []).find(l => l.s >= need && l.s < e);
         return nxt ? nxt.s : need;
       };
-      return ok.map(c => { const end = Math.min(dur, c.end), start = fitStart(Math.max(0, c.start), end); return { short_title: c.short_title || c.in_title || c.hook || '', title: c.title || '', hashtags: c.hashtags || '', why: c.why || '', risk: c.risk || '', ending: c.ending || '', start, end } }).sort((a, b) => a.start - b.start)
+      return ok.map(c => { const end = Math.min(dur, c.end), start = fitStart(Math.max(0, c.start), end);
+        const same = Math.abs(start - c.start) < 0.05 && Math.abs(end - c.end) < 0.05; // 앞을 당겼으면 AI 워딩과 구간이 안 맞으니 받아쓴 글로
+        const cuts = (Array.isArray(c.cuts) ? c.cuts : []).map(x => ({ start: toSec(x?.start), end: toSec(x?.end), why: String(x?.why || '') })).filter(x => isFinite(x.start) && isFinite(x.end) && x.end > x.start);
+        return { topic: String(c.topic || ''), direction: String(c.direction || ''), cuts, wording: same ? String(c.wording || '').trim() : '', wr: [start, end], short_title: c.short_title || c.in_title || c.hook || '', title: c.title || '', hashtags: c.hashtags || '', why: c.why || '', risk: c.risk || '', ending: c.ending || '', start, end } }).sort((a, b) => a.start - b.start)
     }
     async function askAPI(prompt) {
       const mode = $('aiMode').value, key = $('aiKey').value.trim(); if (!key) throw new Error('API 열쇠를 입력하세요.'); store.set('sf_key_' + mode, key);
@@ -1865,7 +1936,7 @@ ${text}`;
         const j = await r.json(); if (!r.ok) throw new Error('제미나이 오류: ' + (j.error?.message || r.status));
         return j.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
       }
-      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] }) });
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 16000, messages: [{ role: 'user', content: prompt }] }) });
       const j = await r.json(); if (!r.ok) throw new Error('Claude 오류: ' + (j.error?.message || r.status));
       return (j.content || []).map(c => c.text || '').join('');
     }
@@ -1970,6 +2041,48 @@ ${text}`;
       busy = true; stopReq = false; refresh(); const w = await frameAll(); busy = false; refresh(); saveState(); msg(w || '화면 위치를 다시 맞췄습니다.', !!w)
     }
 
+    /* ---------- 쇼츠 정보 ---------- */
+    const hms = t => { t = Math.max(0, Math.floor(t)); return [t / 3600, t / 60 % 60, t % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':') };
+    const srcOff = () => { const n = toSec($('sOff').value); return $('sOff').value.trim() && isFinite(n) ? n : 0 };
+    const ytId = () => ($('sUrl').value.match(/(?:[?&]v=|youtu\.be\/|\/(?:live|shorts|embed)\/)([\w-]{11})/) || [])[1] || '';
+    const ytAt = t => ytId() ? `https://youtube.com/watch?v=${ytId()}&t=${Math.floor(t + srcOff())}` : '';
+    const rawWording = c => (lines || []).filter(l => Math.min(l.e ?? l.s + 5, c.end) - Math.max(l.s, c.start) >= ((l.e ?? l.s + 5) - l.s) / 2) /* 반 넘게 들어온 줄만 */.map(l => l.t.trim()).join(' ');
+    const wordingOf = c => c.wording || rawWording(c);
+    const cutsOf = c => {
+      const r = []; (c.cuts || []).map(x => ({ ...x, start: Math.max(x.start, c.start), end: Math.min(x.end, c.end) })).filter(x => x.end - x.start >= 0.5).sort((a, b) => a.start - b.start)
+        .forEach(x => { const p = r[r.length - 1]; if (p && x.start < p.end) { p.end = Math.max(p.end, x.end); if (x.why) p.why = [p.why, x.why].filter(Boolean).join(', ') } else r.push(x) }); return r
+    };
+    function timeline(c) { // [이름, 값, 링크]
+      const o = srcOff(), core = c.end - c.start, cuts = cutsOf(c), cutLen = cuts.reduce((a, x) => a + x.end - x.start, 0);
+      return [['시작', hms(c.start + o), ytAt(c.start)], ['종료', hms(c.end + o), ytAt(c.end)], ['길이', `약 ${Math.round(core)}초`],
+      ...cuts.map(x => ['삭제 추천 구간', `${hms(x.start + o)} ~ ${hms(x.end + o)}${x.why ? ' / ' + x.why : ''}`]),
+      ...(cuts.length ? [['삭제 후 길이', `약 ${Math.round(core - cutLen)}초`]] : [])]
+    }
+    function infoText(c, i) {
+      const tl = timeline(c).map(([k, v, u]) => `${k}: ${v}${u ? ` (${u})` : ''}`).join('\n');
+      return [`주제 ${i + 1}: ${c.topic || c.title || ''}`, `풀 워딩:\n${wordingOf(c)}`, c.short_title ? `제목:\n${c.short_title.replace(/\s+\/\s+/g, '\n')}` : '', c.title ? `유튜브 게시 제목:\n${c.title}` : '',
+        `쇼츠 편집 구간 타임라인:\n${tl}`, c.direction ? `편집 방향:\n${c.direction}` : '', c.hashtags ? `해시태그:\n${c.hashtags}` : '', $('sUrl').value.trim() ? `원본 영상 정보: ${$('sUrl').value.trim()}` : ''].filter(Boolean).join('\n\n')
+    }
+    function drawTimeline(el, c) {
+      const box = el.querySelector('.tl'); box.innerHTML = '';
+      timeline(c).forEach(([k, v, u]) => {
+        const d = document.createElement('div'); d.append(k + ': ');
+        if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = v; d.append(a) } else d.append(v);
+        box.append(d)
+      })
+    }
+    function bindInfo(el, c) {
+      const t = el.querySelector('.i-topic'), w = el.querySelector('.i-word'), d = el.querySelector('.i-dir'), st = el.querySelector('.stale');
+      t.value = c.topic || ''; w.value = wordingOf(c); d.value = c.direction || '';
+      st.hidden = !(c.wording && c.wr && (Math.abs(c.wr[0] - c.start) > 0.05 || Math.abs(c.wr[1] - c.end) > 0.05));
+      t.addEventListener('input', () => { c.topic = t.value; saveState() });
+      w.addEventListener('input', () => { c.wording = w.value; c.wr = [c.start, c.end]; st.hidden = true; saveState() });
+      d.addEventListener('input', () => { c.direction = d.value; saveState() });
+      const det = el.querySelector('.info'); det.addEventListener('toggle', () => { c.infoOff = !det.open; saveState() });
+      drawTimeline(el, c)
+    }
+    ['sUrl', 'sOff'].forEach(k => $(k).addEventListener('input', () => { saveState(); document.querySelectorAll('.clip').forEach((el, i) => clips[i] && drawTimeline(el, clips[i])) }));
+
     function drawClips() {
       const box = $('clips'); if (pv) pv.stop();
       if (!clips.length) { box.innerHTML = '<div class="empty">영상을 넣고 ‘쇼츠 뽑기’를 실행하면 이곳에 후보 목록이 표시됩니다.</div>'; refresh(); return }
@@ -1991,7 +2104,7 @@ ${text}`;
         </div>
         <div class="acts">
           <button data-a="play">미리보기</button>
-          <button data-a="copy">전체 복사</button>
+          <button data-a="copy">제목·태그 복사</button>
           <button data-a="del">제외</button>
           <button class="blue" data-a="save">저장</button>
         </div>
@@ -2010,7 +2123,18 @@ ${text}`;
       </div>
       <div class="scenes"></div>
       <small class="msg" data-r></small>
-    </div>`;
+    </div>
+    <details class="info" ${c.infoOff ? '' : 'open'}>
+      <summary>쇼츠 정보 (풀 워딩 · 타임라인)</summary>
+      <div class="info-body">
+        <div class="trow"><span class="tlbl">주제</span><input type="text" class="i-topic" aria-label="주제" placeholder="이 쇼츠의 주제 한 줄"><span></span></div>
+        <div class="trow"><span class="tlbl">풀 워딩</span><div><textarea class="i-word" rows="6" aria-label="풀 워딩"></textarea><p class="stale" hidden>구간이 바뀌어 워딩과 다를 수 있습니다. <button class="sm-btn" data-a="reword">받아쓴 글로 다시 채우기</button></p></div><button class="sm-btn" data-a="copy-w">복사</button></div>
+        <div class="trow"><span class="tlbl">타임라인</span><div class="tl"></div><span></span></div>
+        <div class="trow"><span class="tlbl">편집 방향</span><textarea class="i-dir" rows="2" aria-label="편집 방향" placeholder="어떤 말로 시작해 어떻게 끝낼지"></textarea><span></span></div>
+        <div class="row" style="align-items:center"><button class="blue" data-a="copy-info">쇼츠 정보 전체 복사</button><span class="note" data-ir></span></div>
+      </div>
+    </details>`;
+        bindInfo(el, c);
         const sti = el.querySelector('.sttl'), ti = el.querySelector('.ttl'), tg = el.querySelector('.tg');
         sti.value = c.short_title || ''; sti.placeholder = '쇼츠 영상 안에 넣을 짧은 제목 (예: “검찰이 털어간 컴퓨터엔 / 엑셀 하나뿐”)';
         ti.value = c.title || ''; ti.placeholder = '유튜브 게시물 제목 (저장 파일명으로도 쓰입니다)';
@@ -2079,6 +2203,8 @@ ${text}`;
         clearTimeout(c._t); clips.splice(i, 1); drawClips(); saveState(); return
       }
       if (a === 'copy') { const t = [c.short_title ? `[쇼츠 내 제목]\n${c.short_title}` : '', `[유튜브 게시 제목]\n${c.title || ''}`, c.hashtags || ''].filter(Boolean).join('\n\n'); try { await navigator.clipboard.writeText(t); r.textContent = '쇼츠 내 제목·유튜브 제목·태그 전체 복사됨' } catch (e) { r.textContent = t } return }
+      if (a === 'copy-info' || a === 'copy-w') { const ir = el.querySelector('[data-ir]'); try { await navigator.clipboard.writeText(a === 'copy-w' ? wordingOf(c) : infoText(c, i)); ir.textContent = a === 'copy-w' ? '풀 워딩 복사됨' : '쇼츠 정보 전체 복사됨' } catch (e) { ir.textContent = '복사하지 못했습니다. 직접 선택해 복사해 주세요.' } return }
+      if (a === 'reword') { c.wording = ''; el.querySelector('.i-word').value = wordingOf(c); el.querySelector('.stale').hidden = true; saveState(); return }
       if (a === 'copy-s') { try { await navigator.clipboard.writeText(c.short_title || ''); r.textContent = '쇼츠 내 제목 복사됨' } catch (e) { } return }
       if (a === 'copy-t') { try { await navigator.clipboard.writeText(c.title || ''); r.textContent = '유튜브 게시 제목 복사됨' } catch (e) { } return }
       if (a === 'copy-g') { try { await navigator.clipboard.writeText(c.hashtags || ''); r.textContent = '해시태그 복사됨' } catch (e) { } return }
